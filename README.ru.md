@@ -46,6 +46,7 @@ bundle install
 Добавьте следующее в Rakefile вашего приложения **перед** `Rails.application.load_tasks` (задача регистрируется при загрузке задач, поэтому `require` после этой строки оставит `rails mermaid_erd` нераспознанной):
 
 ```ruby
+# Rakefile
 require_relative "config/application"
 
 begin

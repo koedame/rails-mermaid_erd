@@ -46,6 +46,7 @@ bundle install
 將以下內容加入你的應用程式 Rakefile 中 `Rails.application.load_tasks` 的**上方**（任務會在載入任務時註冊，因此把 `require` 放在該行之後會導致 `rails mermaid_erd` 無法辨識）：
 
 ```ruby
+# Rakefile
 require_relative "config/application"
 
 begin
