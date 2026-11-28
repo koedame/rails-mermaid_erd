@@ -58,8 +58,6 @@ end
 Rails.application.load_tasks
 ```
 
-必须放在 `Rails.application.load_tasks` **之前**。任务在 `load_tasks` 执行期间注册，如果写在它之后（例如文件末尾），会因 `Unrecognized command "mermaid_erd"` 而失败。
-
 ## 使用方法
 
 运行 Rake 任务 `mermaid_erd` 将生成 `<app_root>/mermaid_erd/index.html`。

@@ -58,8 +58,6 @@ end
 Rails.application.load_tasks
 ```
 
-Inseriscila **prima** di `Rails.application.load_tasks`. Il task viene registrato mentre `load_tasks` è in esecuzione, quindi un `require` posto dopo (ad esempio in fondo al file) fallisce con `Unrecognized command "mermaid_erd"`.
-
 ## Utilizzo
 
 Eseguendo il task rake `mermaid_erd` verrà generato `<app_root>/mermaid_erd/index.html`.

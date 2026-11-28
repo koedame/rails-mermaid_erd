@@ -58,8 +58,6 @@ end
 Rails.application.load_tasks
 ```
 
-ضعها **قبل** `Rails.application.load_tasks`. تُسجَّل المهمة أثناء تنفيذ `load_tasks`، لذا فإن `require` الموضوع بعده (مثلًا في نهاية الملف) يفشل مع الخطأ `Unrecognized command "mermaid_erd"`.
-
 ## الاستخدام
 
 تشغيل مهمة Rake المسماة `mermaid_erd` سيولّد الملف `<app_root>/mermaid_erd/index.html`.

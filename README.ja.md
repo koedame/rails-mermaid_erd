@@ -58,8 +58,6 @@ end
 Rails.application.load_tasks
 ```
 
-必ず `Rails.application.load_tasks` **より前**に置いてください。タスクは `load_tasks` の実行中に登録されるため、その後（たとえばファイルの末尾）に書くと `Unrecognized command "mermaid_erd"` で失敗します。
-
 ## 使い方
 
 Rakeタスク `mermaid_erd` を実行すると `<app_root>/mermaid_erd/index.html` が生成されます。
