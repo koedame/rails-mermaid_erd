@@ -41,7 +41,7 @@ describe "generated viewer navigation" do
     Rake::Task["mermaid_erd"].invoke
 
     @browser.resize(width: 1280, height: 800)
-    @browser.goto("file://#{output_path}")
+    @browser.go_to("file://#{output_path}")
     # The scroll choice is remembered per device: start each example without one.
     @browser.evaluate("window.localStorage.clear()")
     @browser.refresh

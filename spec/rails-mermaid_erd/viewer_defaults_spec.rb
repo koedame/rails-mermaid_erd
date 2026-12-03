@@ -65,8 +65,8 @@ describe "generated viewer default view" do
   # `state` is the viewer's saved state as a link carries it (base64 JSON in the
   # URL hash); without one the viewer opens the way a first visit does.
   def open_viewer(state = nil)
-    @browser.goto("about:blank")
-    @browser.goto("file://#{output_path}#{"##{Base64.strict_encode64(JSON.generate(state))}" if state}")
+    @browser.go_to("about:blank")
+    @browser.go_to("file://#{output_path}#{"##{Base64.strict_encode64(JSON.generate(state))}" if state}")
     wait_until("the viewer to mount") { @browser.evaluate("!!document.getElementById('app')?.hasAttribute('data-v-app')") }
   end
 
