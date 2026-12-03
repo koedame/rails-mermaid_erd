@@ -58,8 +58,8 @@ describe "generated viewer table comment display" do
 
   # The viewer encodes its state as base64 JSON in the URL hash.
   def open_viewer(state)
-    @browser.goto("about:blank")
-    @browser.goto("file://#{output_path}##{Base64.strict_encode64(JSON.generate(state))}")
+    @browser.go_to("about:blank")
+    @browser.go_to("file://#{output_path}##{Base64.strict_encode64(JSON.generate(state))}")
     wait_until("the viewer to mount") { @browser.evaluate("!!document.getElementById('app')?.hasAttribute('data-v-app')") }
   end
 

@@ -58,7 +58,7 @@ describe "generated viewer network traffic" do
     Rake::Task["mermaid_erd"].invoke
     # Tall enough that the model list is not hidden behind the options.
     @browser.resize(width: 1280, height: 1200)
-    @browser.goto("about:blank")
+    @browser.go_to("about:blank")
     @browser.network.clear(:traffic)
   end
 
@@ -78,7 +78,7 @@ describe "generated viewer network traffic" do
 
   def open_viewer(state = nil)
     hash = state ? "##{Base64.strict_encode64(JSON.generate(state))}" : ""
-    @browser.goto("file://#{output_path}#{hash}")
+    @browser.go_to("file://#{output_path}#{hash}")
     wait_until("the viewer to mount") { @browser.evaluate("!!document.getElementById('app')?.hasAttribute('data-v-app')") }
   end
 
