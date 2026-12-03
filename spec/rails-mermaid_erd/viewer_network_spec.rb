@@ -59,7 +59,10 @@ describe "generated viewer network traffic" do
     # Tall enough that the model list is not hidden behind the options.
     @browser.resize(width: 1280, height: 1200)
     @browser.go_to("about:blank")
-    @browser.network.clear(:traffic)
+    # Ferrum 0.22 split clear(:traffic) into clear_traffic and 1.0 removed it,
+    # while Ruby versions that cannot take a newer Ferrum still resolve one without it.
+    network = @browser.network
+    network.respond_to?(:clear_traffic) ? network.clear_traffic : network.clear(:traffic)
   end
 
   after { FileUtils.rm_f(output_path) }
