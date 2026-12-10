@@ -1,8 +1,9 @@
 {
-  "mermaid": { "version": "11.17.2", "file": "mermaid.min.js" },
+  "mermaid": { "version": "11.17.2", "file": "mermaid.min.js", "upstream": "dist/mermaid.min.js" },
   "vue": {
     "version": "3.5.44",
     "file": "vue.global.prod.min.js",
+    "upstream": "dist/vue.global.prod.js",
     "globalBuildPackages": [
       "@vue/shared",
       "@vue/reactivity",
