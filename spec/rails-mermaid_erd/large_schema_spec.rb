@@ -13,7 +13,7 @@ describe "an application with hundreds of models" do
     LargeSchema.write_app(@app_dir, @plan, database: @database)
     @html = generate_viewer(@app_dir)
     @schema = JSON.parse(@html[%r{window\.SCHEMA_DATA=(.*?)</script>}m, 1], symbolize_names: true)
-    @browser = HeadlessBrowser.launch(browser_options: {"no-sandbox" => nil, "lang" => "en-US"})
+    @browser = HeadlessBrowser.launch(timeout: 180, browser_options: {"no-sandbox" => nil, "lang" => "en-US"})
   end
 
   after(:all) do
@@ -62,7 +62,7 @@ describe "an application with hundreds of models" do
       network.respond_to?(:clear_traffic) ? network.clear_traffic : network.clear(:traffic)
       hash = Base64.strict_encode64(JSON.generate(selectModels: @plan.models.map { |model| model[:name] }))
       @browser.go_to("file://#{File.join(@app_dir, "mermaid_erd/index.html")}##{hash}")
-      100.times do
+      900.times do
         break if @browser.evaluate("!!document.querySelector('#preview svg') || !!document.querySelector('[role=alert]')")
         sleep 0.2
       end

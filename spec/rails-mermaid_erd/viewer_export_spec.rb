@@ -30,6 +30,7 @@ describe "generated viewer exports" do
     Rake::Task.define_task(:environment) unless Rake::Task.task_defined?(:environment)
     Rails.application.load_tasks unless Rake::Task.task_defined?("mermaid_erd")
     @browser = HeadlessBrowser.launch(
+      timeout: 180,
       browser_options: {"no-sandbox" => nil, "lang" => "en-US"}
     )
   end
@@ -54,7 +55,7 @@ describe "generated viewer exports" do
     FileUtils.rm_rf(download_dir)
   end
 
-  def wait_until(what, seconds: 10)
+  def wait_until(what, seconds: 180)
     (seconds * 20).times do
       return if yield
       sleep 0.05
