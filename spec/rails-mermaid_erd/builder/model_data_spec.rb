@@ -224,7 +224,7 @@ describe RailsMermaidErd::Builder.model_data do
       Line: "..",
       RightModelName: "Post",
       RightValue: "o{",
-      Comment: "HMT:comment_posts, HMT:comment_authors"
+      Comment: "HMT:comment_posts, HMT:comment_authors, HMT:readers"
     }, {
       LeftModelName: "Author",
       LeftValue: "|o",
@@ -266,7 +266,7 @@ describe RailsMermaidErd::Builder.model_data do
       Line: "--",
       RightModelName: "Bookmark",
       RightValue: "o{",
-      Comment: "BT:post"
+      Comment: "BT:post, HM:bookmarks"
     }, {
       LeftModelName: "Author",
       LeftValue: "||",
