@@ -99,6 +99,7 @@ module LargeSchema
     FileUtils.cp_r(File.join(dummy, "config"), dest)
     FileUtils.cp(File.join(dummy, "Rakefile"), dest)
     FileUtils.cp_r(File.join(dummy, "bin"), dest)
+    FileUtils.cp_r(File.join(dummy, "app/assets"), File.join(dest, "app"))
     FileUtils.cp(File.join(dummy, "app/models/application_record.rb"), File.join(dest, "app/models"))
     File.write(File.join(dest, "config/boot.rb"), boot_source(gem_root))
     database_yml = File.join(dest, "config/database.yml")

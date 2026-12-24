@@ -29,7 +29,8 @@ describe "an application with hundreds of models" do
   end
 
   def generate_viewer(dir)
-    run_rails(dir, "db:drop", "db:create", "db:schema:load", "mermaid_erd")
+    run_rails(dir, "db:drop", "db:create", "db:schema:load")
+    run_rails(dir, "mermaid_erd")
     File.read(File.join(dir, "mermaid_erd/index.html"))
   end
 
