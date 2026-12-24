@@ -39,6 +39,18 @@ describe RailsMermaidErd::Builder do
       end
     end
 
+    context "when an association goes through something that leads to no model" do
+      let(:labels) { result[:Relations].flat_map { |r| r[:Comment].split(", ") } }
+
+      it "builds the diagram without a line for a `through:` naming no association" do
+        expect(labels).not_to include("HMT:strays")
+      end
+
+      it "builds the diagram without a line for a `through:` naming a polymorphic `belongs_to`" do
+        expect(labels).not_to include("HMT:sibling_care_types")
+      end
+    end
+
     context "when a model points at its own table" do
       it "draws one line from the model to itself, naming both associations" do
         expect(relations_between("Category", "Category")).to contain_exactly(

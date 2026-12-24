@@ -158,9 +158,9 @@ class RailsMermaidErd::Builder
     def hierarchy_reflections(hierarchy, macro, sti_base_names)
       hierarchy
         .flat_map { |model| model.reflect_on_all_associations(macro) }
-        .map { |reflection|
+        .filter_map { |reflection|
           model_name = get_reflection_model_name(reflection)
-          [reflection, sti_base_names.fetch(model_name, model_name)]
+          [reflection, sti_base_names.fetch(model_name, model_name)] if model_name
         }
         .uniq { |reflection, model_name| [reflection.name, model_name] }
     end
@@ -270,9 +270,15 @@ class RailsMermaidErd::Builder
     # the reflection only says `Book`. Ask Rails for the class when it can
     # find it, so the relation names the same entity the model list does.
     def get_reflection_model_name(reflection)
-      reflection.klass.name || declared_reflection_model_name(reflection)
+      target_class_name(reflection) || declared_reflection_model_name(reflection)
     rescue NameError, ArgumentError
-      declared_reflection_model_name(reflection)
+      nil
+    end
+
+    def target_class_name(reflection)
+      reflection.klass.name
+    rescue NameError, ArgumentError
+      nil
     end
 
     # Doc: https://guides.rubyonrails.org/association_basics.html
