@@ -1958,6 +1958,9 @@
           }
         }
 
+        const MAX_PNG_SIDE = 16384
+        const MAX_PNG_PIXELS = 100000000
+
         const onDownloadPng = () => {
           const svg = document.querySelector('#preview > svg')
           if (!svg) return failDownload('no rendered SVG to export')
@@ -1972,16 +1975,19 @@
           } catch (err) {
             return failDownload('PNG export setup threw', err)
           }
+          const scale = Math.min(1, MAX_PNG_SIDE / Math.max(width, height), Math.sqrt(MAX_PNG_PIXELS / (width * height)))
           const canvas = document.createElement('canvas')
-          canvas.width = width
-          canvas.height = height
+          canvas.width = Math.max(1, Math.floor(width * scale))
+          canvas.height = Math.max(1, Math.floor(height * scale))
           const ctx = canvas.getContext('2d')
           const image = new Image
           image.onload = () => {
             try {
-              ctx.drawImage(image, 0, 0)
+              ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+              const dataUrl = canvas.toDataURL('image/png')
+              if (dataUrl === 'data:,') return failDownload(`canvas of ${canvas.width}x${canvas.height} px could not be encoded`)
               const a = document.createElement('a')
-              a.href = canvas.toDataURL('image/png')
+              a.href = dataUrl
               a.setAttribute('download', 'mermaid_erd.png')
               a.dispatchEvent(new MouseEvent('click'))
             } catch (err) {
