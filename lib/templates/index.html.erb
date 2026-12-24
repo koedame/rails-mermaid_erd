@@ -1946,7 +1946,9 @@
         const onDownloadSvg = () => {
           if (!graph.value) return failDownload('no rendered SVG to export')
           try {
-            const svgBlob = new Blob([graph.value], { type: 'image/svg+xml;charset=utf-8' })
+            const [minX, minY, width, height] = graph.value.match(/viewBox="([^"]+)"/)[1].split(' ')
+            const background = `<rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="${EXPORT_BACKGROUND}"></rect>`
+            const svgBlob = new Blob([graph.value.replace(/^<svg[^>]*>/, (root) => root + background)], { type: 'image/svg+xml;charset=utf-8' })
             const svgUrl = URL.createObjectURL(svgBlob)
             const a = document.createElement('a')
             a.href = svgUrl
@@ -1958,6 +1960,7 @@
           }
         }
 
+        const EXPORT_BACKGROUND = '#111827'
         const MAX_PNG_SIDE = 16384
         const MAX_PNG_PIXELS = 100000000
 
@@ -1983,6 +1986,8 @@
           const image = new Image
           image.onload = () => {
             try {
+              ctx.fillStyle = EXPORT_BACKGROUND
+              ctx.fillRect(0, 0, canvas.width, canvas.height)
               ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
               const dataUrl = canvas.toDataURL('image/png')
               if (dataUrl === 'data:,') return failDownload(`canvas of ${canvas.width}x${canvas.height} px could not be encoded`)

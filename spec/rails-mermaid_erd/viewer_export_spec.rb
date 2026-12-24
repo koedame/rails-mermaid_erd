@@ -89,6 +89,27 @@ describe "generated viewer exports" do
     bytes.byteslice(16, 8).unpack("NN")
   end
 
+  def corner_colors(path, mime)
+    source = "data:#{mime};base64,#{Base64.strict_encode64(File.binread(path))}"
+    @browser.evaluate(<<~JS.strip, source)
+      (async (source) => {
+        const image = new Image()
+        image.src = source
+        await image.decode()
+        const canvas = document.createElement("canvas")
+        canvas.width = image.naturalWidth
+        canvas.height = image.naturalHeight
+        const context = canvas.getContext("2d")
+        context.drawImage(image, 0, 0)
+        const [right, bottom] = [canvas.width - 3, canvas.height - 3]
+        const corners = [[2, 2], [right, 2], [2, bottom], [right, bottom]]
+        return corners.map(([x, y]) => [...context.getImageData(x, y, 1, 1).data])
+      })(arguments[0])
+    JS
+  end
+
+  let(:viewer_background) { [17, 24, 39, 255] }
+
   context "when a small diagram is downloaded as PNG" do
     it "saves a PNG as large as the drawn diagram" do
       open_viewer(%w[User Post])
@@ -97,6 +118,14 @@ describe "generated viewer exports" do
       click_button("Download PNG File")
 
       expect(png_size(downloaded("mermaid_erd.png"))).to eq([width.floor, height.floor])
+    end
+
+    it "paints the background the viewer shows, so the light relation lines stay visible on any page" do
+      open_viewer(%w[User Post])
+
+      click_button("Download PNG File")
+
+      expect(corner_colors(downloaded("mermaid_erd.png"), "image/png")).to all(eq(viewer_background))
     end
   end
 
@@ -110,6 +139,14 @@ describe "generated viewer exports" do
       expect(svg).to start_with("<svg")
       expect(svg).to end_with("</svg>")
       expect(svg).to include("User", "Post")
+    end
+
+    it "paints the background the viewer shows, so the light relation lines stay visible on any page" do
+      open_viewer(%w[User Post])
+
+      click_button("Download SVG File")
+
+      expect(corner_colors(downloaded("mermaid_erd.svg"), "image/svg+xml")).to all(eq(viewer_background))
     end
   end
 
