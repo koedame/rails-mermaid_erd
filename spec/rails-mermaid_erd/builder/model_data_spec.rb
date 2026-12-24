@@ -186,6 +186,64 @@ describe RailsMermaidErd::Builder.model_data do
         {name: "organization_code", type: :string, key: composite_primary_key_key, comment: nil},
         {name: "role", type: :string, key: "", comment: nil}
       ]
+    }, {
+      TableName: "library_shelves",
+      TableComment: "",
+      ModelName: "Library::Shelf",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "name", type: :string, key: "", comment: nil}
+      ]
+    }, {
+      TableName: "library_books",
+      TableComment: "",
+      ModelName: "Library::Book",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "curator_id", type: :integer, key: "FK", comment: nil},
+        {name: "shelf_id", type: :integer, key: "FK", comment: nil},
+        {name: "title", type: :string, key: "", comment: nil}
+      ]
+    }, {
+      TableName: "categories",
+      TableComment: "",
+      ModelName: "Category",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "name", type: :string, key: "", comment: nil},
+        {name: "parent_id", type: :integer, key: "FK", comment: nil}
+      ]
+    }, {
+      TableName: "page_views",
+      TableComment: "",
+      ModelName: "PageView",
+      IsModelExist: true,
+      Columns: [
+        {name: "path", type: :string, key: "", comment: nil},
+        {name: "post_id", type: :integer, key: "FK", comment: nil},
+        {name: "viewed_at", type: :datetime, key: "", comment: nil}
+      ]
+    }, {
+      TableName: "courses",
+      TableComment: "",
+      ModelName: "Course",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "title", type: :string, key: "", comment: nil}
+      ]
+    }, {
+      TableName: "students",
+      TableComment: "",
+      ModelName: "Student",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "name", type: :string, key: "", comment: nil}
+      ]
     }])
   end
 
@@ -337,6 +395,41 @@ describe RailsMermaidErd::Builder.model_data do
       RightModelName: "MatchingInfoCareType",
       RightValue: "o{",
       Comment: "HM:matching_info_care_types"
+    }, {
+      LeftModelName: "Library::Shelf",
+      LeftValue: "||",
+      Line: "--",
+      RightModelName: "Library::Book",
+      RightValue: "o{",
+      Comment: "BT:shelf, HM:books"
+    }, {
+      LeftModelName: "Author",
+      LeftValue: "|o",
+      Line: "--",
+      RightModelName: "Library::Book",
+      RightValue: "o{",
+      Comment: "BT:curator"
+    }, {
+      LeftModelName: "Category",
+      LeftValue: "|o",
+      Line: "--",
+      RightModelName: "Category",
+      RightValue: "o{",
+      Comment: "HM:children, BT:parent"
+    }, {
+      LeftModelName: "Post",
+      LeftValue: "|o",
+      Line: "--",
+      RightModelName: "PageView",
+      RightValue: "o{",
+      Comment: "BT:post"
+    }, {
+      LeftModelName: "Course",
+      LeftValue: "}o",
+      Line: "..",
+      RightModelName: "Student",
+      RightValue: "o{",
+      Comment: "HABTM"
     }])
   end
 end

@@ -263,8 +263,20 @@ class RailsMermaidErd::Builder
       end
     end
 
-    # Doc: https://guides.rubyonrails.org/association_basics.html
+    # The name of the model an association points at, as `ModelName` spells it.
+    #
+    # Rails looks the target up next to the model declaring the association, so
+    # `has_many :books` inside `Library::Shelf` reaches `Library::Book` while
+    # the reflection only says `Book`. Ask Rails for the class when it can
+    # find it, so the relation names the same entity the model list does.
     def get_reflection_model_name(reflection)
+      reflection.klass.name || declared_reflection_model_name(reflection)
+    rescue NameError, ArgumentError
+      declared_reflection_model_name(reflection)
+    end
+
+    # Doc: https://guides.rubyonrails.org/association_basics.html
+    def declared_reflection_model_name(reflection)
       if reflection.options[:class_name]
         reflection.options[:class_name].to_s.classify
       elsif reflection.options[:through]
