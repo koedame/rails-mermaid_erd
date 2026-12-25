@@ -240,7 +240,7 @@ GEM
       logger
       prism (>= 1.6.0)
       tsort
-    rdoc (8.1.0)
+    rdoc (8.2.0)
       erb
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
@@ -290,7 +290,7 @@ GEM
       rubocop-ast (>= 1.47.1, < 2.0)
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
-    simplecov (1.3.2)
+    simplecov (1.3.3)
     solargraph (0.62.2)
       ast (~> 2.4.3)
       backport (~> 1.2)
