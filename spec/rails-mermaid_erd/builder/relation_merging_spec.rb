@@ -53,6 +53,19 @@ describe RailsMermaidErd::Builder do
       end
     end
 
+    context "when a has_many through names a source association whose class_name differs from its name" do
+      it "draws the line to the class the source association points at, not to a model named after the source" do
+        through_lines = result[:Relations].select { |r| r[:Comment].include?("HMT:readers") }
+        expect(through_lines).to contain_exactly(hash_including(LeftModelName: "Author", RightModelName: "Post"))
+      end
+
+      it "draws no line to a model that does not exist" do
+        model_names = result[:Models].map { |model| model[:ModelName] }
+        endpoints = result[:Relations].flat_map { |r| [r[:LeftModelName], r[:RightModelName]] }
+        expect(endpoints - model_names).to be_empty
+      end
+    end
+
     context "when a model has one of another model through a third" do
       it "draws the end it reaches as at most one" do
         expect(result[:Relations]).to include(
