@@ -13,8 +13,4 @@ gem "concurrent-ruby", "< 1.3.5"
 gem "psych", "< 4"
 gem "rspec-rails", "~> 4.1"
 
-platforms :ruby_27 do
-  gem "net-http"
-end
-
 gemspec path: "../"
