@@ -3,7 +3,8 @@ ENV["RAILS_ENV"] ||= "test"
 require "simplecov"
 SimpleCov.start do
   enable_coverage :branch
-  add_filter %r{^/spec/}
+  specs = %r{^/spec/}
+  respond_to?(:skip) ? skip(specs) : add_filter(specs)
 end
 
 require File.expand_path("./dummy/config/environment", __dir__)
