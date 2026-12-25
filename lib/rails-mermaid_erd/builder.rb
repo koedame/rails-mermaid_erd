@@ -158,9 +158,9 @@ class RailsMermaidErd::Builder
     def hierarchy_reflections(hierarchy, macro, sti_base_names)
       hierarchy
         .flat_map { |model| model.reflect_on_all_associations(macro) }
-        .map { |reflection|
+        .filter_map { |reflection|
           model_name = get_reflection_model_name(reflection)
-          [reflection, sti_base_names.fetch(model_name, model_name)]
+          [reflection, sti_base_names.fetch(model_name, model_name)] if model_name
         }
         .uniq { |reflection, model_name| [reflection.name, model_name] }
     end
@@ -263,8 +263,26 @@ class RailsMermaidErd::Builder
       end
     end
 
-    # Doc: https://guides.rubyonrails.org/association_basics.html
+    # The name of the model an association points at, as `ModelName` spells it.
+    #
+    # Rails looks the target up next to the model declaring the association, so
+    # `has_many :books` inside `Library::Shelf` reaches `Library::Book` while
+    # the reflection only says `Book`. Ask Rails for the class when it can
+    # find it, so the relation names the same entity the model list does.
     def get_reflection_model_name(reflection)
+      target_class_name(reflection) || declared_reflection_model_name(reflection)
+    rescue NameError, ArgumentError
+      nil
+    end
+
+    def target_class_name(reflection)
+      reflection.klass.name
+    rescue NameError, ArgumentError
+      nil
+    end
+
+    # Doc: https://guides.rubyonrails.org/association_basics.html
+    def declared_reflection_model_name(reflection)
       if reflection.options[:class_name]
         reflection.options[:class_name].to_s.classify
       elsif reflection.options[:through]
