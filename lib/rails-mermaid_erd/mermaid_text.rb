@@ -71,7 +71,7 @@ class RailsMermaidErd::MermaidText
     # `%%` -> `%` defeats both (a directive needs the literal `%%{`). Kept
     # byte-aligned with the viewer's `oneLine` (index.html.erb).
     def one_line(value)
-      value.to_s.gsub(/[\r\n]+/, " ").gsub(/%%+/, "%")
+      value.to_s.gsub(/\p{Cc}+/, " ").gsub(/%%+/, "%")
     end
 
     # A Mermaid quoted label: newline-free, with `"` escaped to the `#quot;`

@@ -113,8 +113,8 @@ describe "rake mermaid_erd" do
   # a `"` or a newline can't break the rendered diagram or the copied source.
   # Asserted at the source level (the JS runs in the browser), matching how the
   # other front-end behaviours in this file are pinned.
-  it "escapes quotes and collapses newlines in the diagram source it builds" do
-    expect(generated_html).to include("replace(/[\\r\\n]+/g, ' ')")
+  it "escapes quotes and collapses control characters in the diagram source it builds" do
+    expect(generated_html).to include("replace(/\\p{Cc}+/gu, ' ')")
     expect(generated_html).to include("replace(/\"/g, '#quot;')")
   end
 
