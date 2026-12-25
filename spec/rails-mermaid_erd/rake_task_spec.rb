@@ -21,6 +21,13 @@ describe "rake mermaid_erd" do
     expect(File.size(output_path)).to be > 1_000_000 # vendored bundles ~1.6MB
   end
 
+  it "names the page after the application without a deprecation warning" do
+    Rake::Task["mermaid_erd"].reenable
+
+    expect { Rake::Task["mermaid_erd"].invoke }.not_to output(/DEPRECATION WARNING/).to_stderr
+    expect(generated_html).to include("<title>Dummy - Rails Mermaid ERD</title>")
+  end
+
   # Regression guard for issue #85: every front-end dependency must be
   # inlined so the generated HTML works offline and is unaffected by
   # upstream CDN outages.

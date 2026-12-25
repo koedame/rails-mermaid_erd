@@ -49,6 +49,10 @@ appraise "rails-6-1" do
   gem "concurrent-ruby", CONCURRENT_RUBY_LOGGER_PIN
   # rspec-rails 6 dropped Rails 6.0 but still supports 6.1.
   gem "rspec-rails", "~> 6.0"
+  # ActiveSupport 6.1 requires these without declaring them, and Ruby 3.4
+  # stops shipping them as default gems.
+  gem "bigdecimal"
+  gem "mutex_m"
 end
 
 appraise "rails-7-0" do
