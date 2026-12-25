@@ -50,7 +50,7 @@ describe "generated viewer layout" do
     Rake::Task["mermaid_erd"].invoke
 
     @browser.resize(width: width, height: height)
-    @browser.goto("file://#{output_path}")
+    @browser.go_to("file://#{output_path}")
     wait_for_stable_layout
   end
 

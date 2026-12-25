@@ -13,28 +13,36 @@ head of every generated `index.html`; see "Licenses" below.
 
 ## JS bundles
 
-| File | Upstream URL | Version |
-| ---- | ------------ | ------- |
-| `mermaid.min.js` | `https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js` | Mermaid 11.17.2 |
-| `vue.global.prod.min.js` | `https://cdnjs.cloudflare.com/ajax/libs/vue/3.5.44/vue.global.prod.min.js` | Vue 3.5.44 (production build) |
+| File | npm package | File in the package | Version |
+| ---- | ----------- | ------------------- | ------- |
+| `mermaid.min.js` | `mermaid@11.17.2` | `dist/mermaid.min.js` | Mermaid 11.17.2 |
+| `vue.global.prod.min.js` | `vue@3.5.44` | `dist/vue.global.prod.js` | Vue 3.5.44 (production build) |
 
+Each file is a byte-for-byte copy of a file in the npm package, as
+published. Take it from the npm tarball (npm checks the tarball against the
+registry's integrity hash), not from a CDN that serves or re-minifies it.
 To refresh, re-run the equivalent of:
 
 ```sh
-cd lib/templates/vendor
-curl -sSfL -o mermaid.min.js          'https://unpkg.com/mermaid@11.17.2/dist/mermaid.min.js'
-curl -sSfL -o vue.global.prod.min.js  'https://cdnjs.cloudflare.com/ajax/libs/vue/3.5.44/vue.global.prod.min.js'
-sha256sum *.js
+cd "$(mktemp -d)"
+npm pack mermaid@11.17.2 vue@3.5.44 --ignore-scripts
+mkdir mermaid vue
+tar -xzf mermaid-11.17.2.tgz -C mermaid
+tar -xzf vue-3.5.44.tgz -C vue
+cp mermaid/package/dist/mermaid.min.js  "$OLDPWD/mermaid.min.js"
+cp vue/package/dist/vue.global.prod.js  "$OLDPWD/vue.global.prod.min.js"
+cd - && sha256sum *.js
 ```
 
-Then update both the version column above and `CHECKSUMS.txt`, and
+Then update the table above, the versions (and `upstream`, if the file
+moved) in `script/licenses/bundles.json`, and `CHECKSUMS.txt`, and
 regenerate the license list (see "Licenses" below). Bumping
 Mermaid across a major version (9 → 10 → 11) requires updating
 `lib/templates/index.html.erb` because the render API became async in
 Mermaid 10. Bumping Vue across a major may require Composition API
 adjustments.
 
-The `audit` workflow runs `node script/audit_vendor.mjs` on pull requests that touch these files and every week. Bundler-audit and Dependabot do not see plain files, so the script takes the versions from `script/licenses/bundles.json`, checks that each bundle really is that version, and runs `npm audit --audit-level=moderate` on them. When it fails, refresh the bundle as above to a release that fixes the advisory, and set the same version in `bundles.json`.
+The `audit` workflow runs `node script/audit_vendor.mjs` on pull requests that touch these files, on pushes, and every week. Bundler-audit and Dependabot do not see plain files, so the script takes the versions and the `upstream` file names from `script/licenses/bundles.json`, fetches those packages with `npm pack`, fails unless each bundle is byte-for-byte the published file, and runs `npm audit --audit-level=moderate` on them. `CHECKSUMS.txt` lives in this repository and is rewritten together with a bundle, so only this comparison ties a bundle to what npm published. When the audit fails, refresh the bundle as above to a release that fixes the advisory, and set the same version in `bundles.json`.
 
 ## Stylesheet (`tailwind.css`)
 

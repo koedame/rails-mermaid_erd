@@ -72,6 +72,25 @@ describe RailsMermaidErd::MermaidText do
       expect(output).to include(%(        string size  "width in #quot;px#quot; or mm"))
     end
 
+    it "turns control characters in metadata into a space so the source stays plain text" do
+      result = {
+        Models: [{
+          TableName: "t\e]0;x\a", TableComment: "c\e[2J",
+          ModelName: "User", IsModelExist: true,
+          Columns: [{name: "n\e[8m", type: "t\u009by", key: "", comment: "k\tv\u0000w 👨‍👩‍👧"}]
+        }],
+        Relations: [{LeftModelName: "User", LeftValue: "||", Line: "--", RightModelName: "User", RightValue: "o{", Comment: "r\e[0m"}]
+      }
+
+      output = described_class.build(result)
+
+      expect(output).not_to match(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/)
+      expect(output).to include("    %% table name: t ]0;x ")
+      expect(output).to include("    %% table comment: c [2J")
+      expect(output).to include(%(        t y n [8m  "k v w 👨‍👩‍👧"))
+      expect(output).to include(%(    User ||--o{ User : "r [0m"))
+    end
+
     it "breaks up `%%` in metadata so it can't be read as a Mermaid comment or directive" do
       result = {
         Models: [{

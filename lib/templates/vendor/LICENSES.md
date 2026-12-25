@@ -8,7 +8,7 @@ notice of each. The text of each license follows the lists.
 | File | SHA-256 | What is in it |
 | ---- | ------- | ------------- |
 | `mermaid.min.js` | `581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8` | Mermaid 11.17.2: 73 packages |
-| `vue.global.prod.min.js` | `dc4e55e5fb5e344b741e5d37cbf4ffe852f28342896cc1af2b651363c56d793f` | Vue 3.5.44 (global production build): 7 packages |
+| `vue.global.prod.min.js` | `e0a2a0866a8de8887542e24f3c218aad3d907b88f30966068792ba992296dc9f` | Vue 3.5.44 (global production build): 7 packages |
 | `tailwind.css` | `98e3dc60e0d6ac55f22863a427d2f82e4ef54a846f7443cb82f42535107c7148` | Tailwind CSS (built from script/tailwind/): 2 packages |
 | `lib/templates/index.html.erb` | — | Inline icons: 1 package |
 

@@ -2,21 +2,32 @@
 
 > 本文件是 [英文 README](./README.md) 的翻譯版本。如有差異，以英文版為準。
 
+<div align="center">
+
 # Rails Mermaid ERD
 
+**將你的 Rails 應用程式產生為單一自包含 HTML 檔案形式的互動式 Mermaid ERD。**
+
+<a href="https://koedame.github.io/rails-mermaid_erd/example.html"><img alt="Rails Mermaid ERD 檢視器，顯示五個帶有主鍵與外鍵的模型，並以關聯線連接。" src="docs/images/hero.png" width="880"></a>
+
 [![test](https://github.com/koedame/rails-mermaid_erd/actions/workflows/run-test.yml/badge.svg)](https://github.com/koedame/rails-mermaid_erd/actions/workflows/run-test.yml)
-[![Gem Version](https://badge.fury.io/rb/rails-mermaid_erd.svg)](https://rubygems.org/gems/rails-mermaid_erd)
+[![Gem Version](https://img.shields.io/gem/v/rails-mermaid_erd?color=dc2626)](https://rubygems.org/gems/rails-mermaid_erd)
+![Rails 5.2 – 8.1](https://img.shields.io/badge/rails-5.2%20%E2%80%93%208.1-dc2626)
+![License: MIT](https://img.shields.io/badge/license-MIT-dc2626)
 
-從你的 Ruby on Rails 應用程式產生 [Mermaid ERD](https://mermaid-js.github.io/mermaid/#/entityRelationshipDiagram)。
+[示範頁面](https://koedame.github.io/rails-mermaid_erd/example.html) · [安裝](#安裝) · [使用方式](#使用方式) · [支援的版本](#支援的版本) · [設定](#設定)
 
-[<img src="./docs/screen_shot.png" width="50%">](./docs/screen_shot.png)
+</div>
 
-[示範頁面](https://koedame.github.io/rails-mermaid_erd/example.html)
+執行 `rails mermaid_erd`，即可將你的 Rails 資料庫結構產生為單一、自包含的 HTML 檔案，不需要額外的 gem 或服務。Tailwind、Mermaid 與 Vue 都已內嵌其中，因此可以離線開啟，在企業 Proxy 內也能正常使用。在瀏覽器中選擇需要的資料表，即可匯出為 Mermaid 程式碼、SVG 或 PNG；分享時只需傳送該 HTML 檔案，或放到 Web 伺服器上。
 
-可以隨時產生 Mermaid ERD。
-產生的 ERD 可以以 Markdown 格式複製，因此可以輕鬆在 GitHub 上分享。
-也可以儲存為圖片，在不支援 Mermaid 的環境中也能使用。
-編輯器是單一 HTML 檔案，因此可以直接共享整個編輯器。
+## 亮點
+
+- **一個檔案，不需另外安裝。** 輸出是約 4 MB 的單一 HTML 檔案，內嵌了 Tailwind、Mermaid 與 Vue，因此可以離線開啟，在企業 Proxy 內也能使用。
+- **只畫你需要的部分。** 可選擇模型，顯示全部欄位、僅鍵或不顯示欄位，也可加入註解與關聯標籤。
+- **匯出與分享。** 可複製 Mermaid 或 Markdown 程式碼，下載 SVG 或 PNG，也可複製能還原目前檢視的連結。
+- **廣泛支援 Rails。** CI 涵蓋 Rails 5.2 到 8.1，以及 Ruby 2.7 到 4.0。
+- **12 種語言。** 檢視器會依瀏覽器語言顯示，並支援由右至左書寫的阿拉伯文。
 
 ## 安裝
 
@@ -29,10 +40,10 @@ gem "rails-mermaid_erd", group: :development, require: false
 然後執行：
 
 ```bash
-$ bundle install
+bundle install
 ```
 
-將以下行加入你的應用程式 Rakefile 中：
+將以下內容加入你的應用程式 Rakefile 中 `Rails.application.load_tasks` 的**上方**（任務會在載入任務時註冊，因此把 `require` 放在該行之後會導致 `rails mermaid_erd` 無法辨識）：
 
 ```ruby
 # Rakefile
@@ -47,16 +58,14 @@ end
 Rails.application.load_tasks
 ```
 
-必須放在 `Rails.application.load_tasks` **之前**。任務在 `load_tasks` 執行期間註冊，如果寫在它之後（例如檔案末尾），會因 `Unrecognized command "mermaid_erd"` 而失敗。
-
 ## 使用方式
 
 執行 Rake 任務 `mermaid_erd` 將會產生 `<app_root>/mermaid_erd/index.html`。
 
 ```bash
-$ bundle exec rails mermaid_erd
+bundle exec rails mermaid_erd
 # or
-$ bundle exec rake mermaid_erd
+bundle exec rake mermaid_erd
 ```
 
 直接在瀏覽器中開啟產生的 `<app_root>/mermaid_erd/index.html` 即可。
@@ -80,9 +89,9 @@ mermaid_erd
 執行 Rake 任務 `mermaid_erd:print`，將原始 `erDiagram` 原始碼輸出到標準輸出，而不是產生 HTML 查看器。這可以直接管道傳輸給其他工具：
 
 ```bash
-$ bundle exec rails mermaid_erd:print
-$ bundle exec rails mermaid_erd:print > er.mmd
-$ bundle exec rails mermaid_erd:print | mmdc -i - -o er.svg
+bundle exec rails mermaid_erd:print
+bundle exec rails mermaid_erd:print > er.mmd
+bundle exec rails mermaid_erd:print | mmdc -i - -o er.svg
 ```
 
 輸出包含完整的圖表——所有資料表、欄位、鍵、註解和關聯——相當於啟用了 HTML 查看器所有詳細資訊切換後的狀態。
@@ -121,16 +130,9 @@ $ bundle exec rails mermaid_erd:print | mmdc -i - -o er.svg
 | `ignore_tables` | 正規表示式字串陣列。`table_name` 與任意模式相符的資料表，連同指向它們的所有關聯，都將從產生的 ERD 中排除。適用於排除稽核日誌模型、軟刪除/舊版資料表或其他不想渲染的大量雜訊。模式透過 `Regexp.new` 編譯，因此在 YAML 字串中需要跳脫反斜線（例如 `"\\Aaudit_"`）。 | `[]` |
 | `viewer_defaults` | URL 中沒有已儲存狀態時檢視器開啟的初始檢視，也是按下**重設**後回到的檢視；帶有自身狀態的連結一律優先。`models`：初始選取的模型名稱陣列（不在 ERD 中的名稱會在產生檔案時顯示警告並被忽略）。`columns`：`all` / `keys`（僅主鍵與外鍵）/ `none`，與側邊欄「欄位」的選項相同。適合在大型應用程式中從常用的模型開始檢視。 | `models: []`（不選取任何模型），`columns: all` |
 
-<!--
-TODO:
-## Contributing
-
-Contribution directions go here.
--->
-
-## 授權條款
-該 gem 以開源形式提供，遵循 [MIT License](https://opensource.org/licenses/MIT) 條款。
-
 ## 商標
 
 本專案與 Rails、The Rails Foundation、Mermaid 專案、Mermaid Chart Inc. 均無關聯，也未獲得它們的認可或贊助。Rails 與 Ruby on Rails 是 David Heinemeier Hansson 的註冊商標。Mermaid Chart Inc. 已在美國註冊或申請註冊 MERMAID CHART 與 MERMAID 商標。其他商標歸各自權利人所有。
+
+## 授權條款
+該 gem 以開源形式提供，遵循 [MIT License](https://opensource.org/licenses/MIT) 條款。

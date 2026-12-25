@@ -35,8 +35,10 @@ describe "vendored front-end licenses" do
     bundles = JSON.parse(File.read(File.join(root, "script/licenses/bundles.json")))
     readme = File.read(File.join(vendor, "README.md"))
 
-    expect(readme).to include("mermaid@#{bundles["mermaid"]["version"]}/")
-    expect(readme).to include("/vue/#{bundles["vue"]["version"]}/")
+    %w[mermaid vue].each do |name|
+      bundle = bundles.fetch(name)
+      expect(readme).to include("| `#{bundle["file"]}` | `#{name}@#{bundle["version"]}` | `#{bundle["upstream"]}` |")
+    end
   end
 
   it "lists the packages of every bundled file with a license" do

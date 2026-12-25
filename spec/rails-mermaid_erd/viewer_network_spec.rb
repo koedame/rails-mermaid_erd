@@ -58,8 +58,11 @@ describe "generated viewer network traffic" do
     Rake::Task["mermaid_erd"].invoke
     # Tall enough that the model list is not hidden behind the options.
     @browser.resize(width: 1280, height: 1200)
-    @browser.goto("about:blank")
-    @browser.network.clear(:traffic)
+    @browser.go_to("about:blank")
+    # Ferrum 0.22 split clear(:traffic) into clear_traffic and 1.0 removed it,
+    # while Ruby versions that cannot take a newer Ferrum still resolve one without it.
+    network = @browser.network
+    network.respond_to?(:clear_traffic) ? network.clear_traffic : network.clear(:traffic)
   end
 
   after { FileUtils.rm_f(output_path) }
@@ -78,7 +81,7 @@ describe "generated viewer network traffic" do
 
   def open_viewer(state = nil)
     hash = state ? "##{Base64.strict_encode64(JSON.generate(state))}" : ""
-    @browser.goto("file://#{output_path}#{hash}")
+    @browser.go_to("file://#{output_path}#{hash}")
     wait_until("the viewer to mount") { @browser.evaluate("!!document.getElementById('app')?.hasAttribute('data-v-app')") }
   end
 
