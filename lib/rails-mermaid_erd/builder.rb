@@ -58,7 +58,7 @@ class RailsMermaidErd::Builder
           Columns: []
         }
 
-        foreign_keys = ::ActiveRecord::Schema.foreign_keys(defined_model.table_name).map { |k| k.options[:column] }
+        foreign_keys = ::ActiveRecord::Schema.foreign_keys(defined_model.table_name).flat_map { |k| Array(k.options[:column]).map(&:to_s) }
         primary_keys = Array(defined_model.primary_key)
         defined_model.columns.each do |column|
           key = ""
@@ -154,7 +154,7 @@ class RailsMermaidErd::Builder
     # Returns `[reflection, target model name]` pairs for the associations
     # declared anywhere in an inheritance hierarchy, with targets resolved to
     # their base class. A subclass inherits its base class's reflections, so
-    # pairs repeating a name and target are dropped rather than drawn twice.
+    # the same association can appear more than once.
     def hierarchy_reflections(hierarchy, macro, sti_base_names)
       hierarchy
         .flat_map { |model| model.reflect_on_all_associations(macro) }
@@ -162,7 +162,6 @@ class RailsMermaidErd::Builder
           model_name = get_reflection_model_name(reflection)
           [reflection, sti_base_names.fetch(model_name, model_name)] if model_name
         }
-        .uniq { |reflection, model_name| [reflection.name, model_name] }
     end
 
     # Identifies the link between two tables that an association describes, so
@@ -232,8 +231,8 @@ class RailsMermaidErd::Builder
         reflection = association[:reflection]
         prefix = {has_many: "HM", has_one: "HO", belongs_to: "BT"}.fetch(association[:macro])
         prefix = "#{prefix}T" if reflection.options[:through]
-        "#{prefix}:#{reflection.name}"
-      }.join(", ")
+        [association[:owner], "#{prefix}:#{reflection.name}"]
+      }.uniq.map(&:last).join(", ")
     end
 
     # Rails may hand back a String or a Symbol, or an Array for a composite key.
@@ -256,11 +255,8 @@ class RailsMermaidErd::Builder
     end
 
     def optional_belongs_to?(reflection)
-      if ::Rails.application.config.active_record.belongs_to_required_by_default
-        reflection.options[:optional]
-      else
-        !reflection.options[:required]
-      end
+      optional = reflection.options[:optional]
+      optional.nil? ? !reflection.active_record.belongs_to_required_by_default : optional
     end
 
     # The name of the model an association points at, as `ModelName` spells it.

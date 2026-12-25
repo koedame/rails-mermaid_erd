@@ -59,6 +59,40 @@ describe RailsMermaidErd::Builder do
       end
     end
 
+    context "when sibling subclasses name an association alike" do
+      let(:lines) { relations_between("Author", "Review") }
+
+      it "draws a line for each column the association is kept in" do
+        expect(lines.map { |r| r[:Comment] }).to contain_exactly("BT:reviewer", "BT:reviewer", "BT:requester")
+      end
+
+      it "draws a line as optional when any of its declarations is optional, whichever model loads first" do
+        expect(lines.map { |r| [r[:Comment], r[:LeftValue]] }).to contain_exactly(["BT:reviewer", "||"], ["BT:reviewer", "|o"], ["BT:requester", "|o"])
+      end
+
+      it "marks each of those columns as a foreign key" do
+        expect(keys_of("Review")).to include("approver_id" => "FK", "rejecter_id" => "FK", "requester_id" => "FK", "type" => "")
+      end
+    end
+
+    context "when ActiveRecord does not require `belongs_to` by default" do
+      around do |example|
+        required_by_default = ActiveRecord::Base.belongs_to_required_by_default
+        ActiveRecord::Base.belongs_to_required_by_default = false
+        example.run
+      ensure
+        ActiveRecord::Base.belongs_to_required_by_default = required_by_default
+      end
+
+      it "draws a `belongs_to` without options as optional" do
+        expect(relations_between("Author", "AuditLog").map { |r| r[:LeftValue] }).to eq(["|o"])
+      end
+
+      it "still draws a `required: true` one as required" do
+        expect(relations_between("Author", "Review").map { |r| r[:LeftValue] }).to include("||")
+      end
+    end
+
     context "when a table has no primary key" do
       it "marks no column as a primary key" do
         expect(keys_of("PageView").values).not_to include("PK")

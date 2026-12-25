@@ -8,6 +8,28 @@ describe RailsMermaidErd::Builder.model_data do
 
   it "Model includes" do
     expect(result[:Models]).to match_array([{
+      TableName: "attendances",
+      TableComment: "",
+      ModelName: "Attendance",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "member_code", type: :string, key: "", comment: nil},
+        {name: "organization_code", type: :string, key: "", comment: nil}
+      ]
+    }, {
+      TableName: "reviews",
+      TableComment: "",
+      ModelName: "Review",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "approver_id", type: :integer, key: "FK", comment: nil},
+        {name: "rejecter_id", type: :integer, key: "FK", comment: nil},
+        {name: "requester_id", type: :integer, key: "FK", comment: nil},
+        {name: "type", type: :string, key: "", comment: nil}
+      ]
+    }, {
       TableName: "audit_logs",
       TableComment: "",
       ModelName: "AuditLog",
@@ -249,6 +271,27 @@ describe RailsMermaidErd::Builder.model_data do
 
   it "Relation includes" do
     expect(result[:Relations]).to match_array([{
+      LeftModelName: "Author",
+      LeftValue: "||",
+      Line: "--",
+      RightModelName: "Review",
+      RightValue: "o{",
+      Comment: "BT:reviewer"
+    }, {
+      LeftModelName: "Author",
+      LeftValue: "|o",
+      Line: "--",
+      RightModelName: "Review",
+      RightValue: "o{",
+      Comment: "BT:reviewer"
+    }, {
+      LeftModelName: "Author",
+      LeftValue: "|o",
+      Line: "--",
+      RightModelName: "Review",
+      RightValue: "o{",
+      Comment: "BT:requester"
+    }, {
       LeftModelName: "Author",
       LeftValue: "||",
       Line: "--",
