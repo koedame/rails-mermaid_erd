@@ -272,12 +272,10 @@ class RailsMermaidErd::Builder
         # `:source`, so it takes precedence over `:source` when both are set.
         if reflection.options[:source_type]
           reflection.options[:source_type].to_s.classify
-        elsif reflection.options[:source]
-          reflection.options[:source].to_s.classify
         elsif reflection.source_reflection.nil?
           # `:through` targets a polymorphic `belongs_to` without `:source_type`;
           # Rails can't resolve a single class. Fall back to its `:source` default.
-          reflection.name.to_s.classify
+          (reflection.options[:source] || reflection.name).to_s.classify
         else
           reflection.class_name
         end
