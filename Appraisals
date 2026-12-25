@@ -25,6 +25,13 @@ PSYCH_SAFE_LOAD_PIN = "< 4"
 # is dropped from the matrix.
 JSON_QUIRKS_MODE_PIN = "< 3"
 
+# Ruby 2.7's own net/http loads the standard library's net/protocol next to
+# the net-protocol gem that mail depends on, which redefines three of its
+# constants. The net-http gem loads the gem's copy instead. It is added to
+# every appraisal CI runs on Ruby 2.7. Remove once 2.7 is dropped from the
+# matrix.
+# Reference: https://github.com/ruby/net-protocol/issues/10
+
 appraise "rails-5-2" do
   gem "rails", "~> 5.2.0"
   gem "json", JSON_QUIRKS_MODE_PIN
@@ -33,6 +40,9 @@ appraise "rails-5-2" do
   # rspec-rails 5+ requires Rails >= 5.2 but its constraints conflict with
   # Rails 5.2 patch releases; pin to the 4.x line that explicitly supports it.
   gem "rspec-rails", "~> 4.1"
+  platforms :ruby_27 do
+    gem "net-http"
+  end
 end
 
 appraise "rails-6-0" do
@@ -41,6 +51,9 @@ appraise "rails-6-0" do
   gem "concurrent-ruby", CONCURRENT_RUBY_LOGGER_PIN
   gem "psych", PSYCH_SAFE_LOAD_PIN
   gem "rspec-rails", "~> 4.1"
+  platforms :ruby_27 do
+    gem "net-http"
+  end
 end
 
 appraise "rails-6-1" do
@@ -49,12 +62,22 @@ appraise "rails-6-1" do
   gem "concurrent-ruby", CONCURRENT_RUBY_LOGGER_PIN
   # rspec-rails 6 dropped Rails 6.0 but still supports 6.1.
   gem "rspec-rails", "~> 6.0"
+  # ActiveSupport 6.1 requires these without declaring them, and Ruby 3.4
+  # stops shipping them as default gems.
+  gem "bigdecimal"
+  gem "mutex_m"
+  platforms :ruby_27 do
+    gem "net-http"
+  end
 end
 
 appraise "rails-7-0" do
   gem "rails", "~> 7.0.0"
   gem "json", JSON_QUIRKS_MODE_PIN
   gem "concurrent-ruby", CONCURRENT_RUBY_LOGGER_PIN
+  platforms :ruby_27 do
+    gem "net-http"
+  end
 end
 
 appraise "rails-7-1" do
