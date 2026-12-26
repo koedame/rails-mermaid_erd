@@ -40,6 +40,25 @@ describe RailsMermaidErd::Builder do
       end
     end
 
+    context "when a constraint spans several columns" do
+      before do
+        ActiveRecord::Base.connection.execute(<<~SQL)
+          ALTER TABLE attendances ADD FOREIGN KEY (organization_code, member_code)
+          REFERENCES memberships (organization_code, member_code)
+        SQL
+      end
+
+      if ActiveRecord.version >= Gem::Version.new("7.1")
+        it "marks every column of it as a foreign key" do
+          expect(keys_of("Attendance")).to include("organization_code" => "FK", "member_code" => "FK")
+        end
+      else
+        it "marks only the first column of it as a foreign key, the one Rails before 7.1 reads" do
+          expect(keys_of("Attendance")).to include("organization_code" => "FK", "member_code" => "")
+        end
+      end
+    end
+
     context "when the table a `belongs_to` points at is ignored" do
       around do |example|
         original = RailsMermaidErd.configuration.ignore_tables

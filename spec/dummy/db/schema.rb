@@ -10,9 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_09_19_120000) do
+ActiveRecord::Schema.define(version: 2026_12_25_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
+
+  create_table "attendances", force: :cascade do |t|
+    t.string "member_code", null: false
+    t.string "organization_code", null: false
+  end
 
   create_table "audit_logs", force: :cascade do |t|
     t.string "action", null: false
@@ -27,6 +32,11 @@ ActiveRecord::Schema.define(version: 2026_09_19_120000) do
     t.bigint "post_id", null: false
     t.bigint "reader_id", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.bigint "parent_id"
   end
 
   create_table "care_types", force: :cascade do |t|
@@ -60,6 +70,25 @@ ActiveRecord::Schema.define(version: 2026_09_19_120000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "courses", force: :cascade do |t|
+    t.string "title", null: false
+  end
+
+  create_table "enrollments", id: false, force: :cascade do |t|
+    t.bigint "course_id", null: false
+    t.bigint "student_id", null: false
+  end
+
+  create_table "library_books", force: :cascade do |t|
+    t.bigint "curator_id"
+    t.bigint "shelf_id", null: false
+    t.string "title", null: false
+  end
+
+  create_table "library_shelves", force: :cascade do |t|
+    t.string "name", null: false
+  end
+
   create_table "matching_info_care_types", force: :cascade do |t|
     t.bigint "care_type_id", null: false
     t.datetime "created_at", null: false
@@ -83,6 +112,12 @@ ActiveRecord::Schema.define(version: 2026_09_19_120000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "page_views", id: false, force: :cascade do |t|
+    t.string "path", null: false
+    t.bigint "post_id"
+    t.datetime "viewed_at", null: false
+  end
+
   create_table "posts", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "editor_id"
@@ -100,6 +135,17 @@ ActiveRecord::Schema.define(version: 2026_09_19_120000) do
     t.datetime "updated_at", null: false
     t.index ["post_id"], name: "index_posts_tags_on_post_id"
     t.index ["tag_id"], name: "index_posts_tags_on_tag_id"
+  end
+
+  create_table "reviews", force: :cascade do |t|
+    t.bigint "approver_id"
+    t.bigint "rejecter_id"
+    t.bigint "requester_id"
+    t.string "type"
+  end
+
+  create_table "students", force: :cascade do |t|
+    t.string "name", null: false
   end
 
   create_table "tags", force: :cascade do |t|

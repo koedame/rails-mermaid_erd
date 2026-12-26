@@ -25,7 +25,8 @@ task mermaid_erd: :environment do
   end
 
   version = RailsMermaidErd::VERSION
-  app_name = ::Rails.application.class.try(:parent_name) || ::Rails.application.class.try(:module_parent_name)
+  app_class = ::Rails.application.class
+  app_name = app_class.respond_to?(:module_parent_name) ? app_class.module_parent_name : app_class.parent_name
   logo = RailsMermaidErd.read_gem_asset("./assets/logo.svg")
   tailwind_css = RailsMermaidErd.read_gem_asset("./templates/vendor/tailwind.css")
   mermaid_js = RailsMermaidErd.read_gem_asset("./templates/vendor/mermaid.min.js")

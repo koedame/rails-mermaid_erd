@@ -8,6 +8,28 @@ describe RailsMermaidErd::Builder.model_data do
 
   it "Model includes" do
     expect(result[:Models]).to match_array([{
+      TableName: "attendances",
+      TableComment: "",
+      ModelName: "Attendance",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "member_code", type: :string, key: "", comment: nil},
+        {name: "organization_code", type: :string, key: "", comment: nil}
+      ]
+    }, {
+      TableName: "reviews",
+      TableComment: "",
+      ModelName: "Review",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "approver_id", type: :integer, key: "FK", comment: nil},
+        {name: "rejecter_id", type: :integer, key: "FK", comment: nil},
+        {name: "requester_id", type: :integer, key: "FK", comment: nil},
+        {name: "type", type: :string, key: "", comment: nil}
+      ]
+    }, {
       TableName: "audit_logs",
       TableComment: "",
       ModelName: "AuditLog",
@@ -186,11 +208,90 @@ describe RailsMermaidErd::Builder.model_data do
         {name: "organization_code", type: :string, key: composite_primary_key_key, comment: nil},
         {name: "role", type: :string, key: "", comment: nil}
       ]
+    }, {
+      TableName: "library_shelves",
+      TableComment: "",
+      ModelName: "Library::Shelf",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "name", type: :string, key: "", comment: nil}
+      ]
+    }, {
+      TableName: "library_books",
+      TableComment: "",
+      ModelName: "Library::Book",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "curator_id", type: :integer, key: "FK", comment: nil},
+        {name: "shelf_id", type: :integer, key: "FK", comment: nil},
+        {name: "title", type: :string, key: "", comment: nil}
+      ]
+    }, {
+      TableName: "categories",
+      TableComment: "",
+      ModelName: "Category",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "name", type: :string, key: "", comment: nil},
+        {name: "parent_id", type: :integer, key: "FK", comment: nil}
+      ]
+    }, {
+      TableName: "page_views",
+      TableComment: "",
+      ModelName: "PageView",
+      IsModelExist: true,
+      Columns: [
+        {name: "path", type: :string, key: "", comment: nil},
+        {name: "post_id", type: :integer, key: "FK", comment: nil},
+        {name: "viewed_at", type: :datetime, key: "", comment: nil}
+      ]
+    }, {
+      TableName: "courses",
+      TableComment: "",
+      ModelName: "Course",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "title", type: :string, key: "", comment: nil}
+      ]
+    }, {
+      TableName: "students",
+      TableComment: "",
+      ModelName: "Student",
+      IsModelExist: true,
+      Columns: [
+        {name: "id", type: :integer, key: "PK", comment: nil},
+        {name: "name", type: :string, key: "", comment: nil}
+      ]
     }])
   end
 
   it "Relation includes" do
     expect(result[:Relations]).to match_array([{
+      LeftModelName: "Author",
+      LeftValue: "||",
+      Line: "--",
+      RightModelName: "Review",
+      RightValue: "o{",
+      Comment: "BT:reviewer"
+    }, {
+      LeftModelName: "Author",
+      LeftValue: "|o",
+      Line: "--",
+      RightModelName: "Review",
+      RightValue: "o{",
+      Comment: "BT:reviewer"
+    }, {
+      LeftModelName: "Author",
+      LeftValue: "|o",
+      Line: "--",
+      RightModelName: "Review",
+      RightValue: "o{",
+      Comment: "BT:requester"
+    }, {
       LeftModelName: "Author",
       LeftValue: "||",
       Line: "--",
@@ -224,7 +325,7 @@ describe RailsMermaidErd::Builder.model_data do
       Line: "..",
       RightModelName: "Post",
       RightValue: "o{",
-      Comment: "HMT:comment_posts, HMT:comment_authors"
+      Comment: "HMT:comment_posts, HMT:comment_authors, HMT:readers"
     }, {
       LeftModelName: "Author",
       LeftValue: "|o",
@@ -266,7 +367,7 @@ describe RailsMermaidErd::Builder.model_data do
       Line: "--",
       RightModelName: "Bookmark",
       RightValue: "o{",
-      Comment: "BT:post"
+      Comment: "BT:post, HM:bookmarks"
     }, {
       LeftModelName: "Author",
       LeftValue: "||",
@@ -337,6 +438,41 @@ describe RailsMermaidErd::Builder.model_data do
       RightModelName: "MatchingInfoCareType",
       RightValue: "o{",
       Comment: "HM:matching_info_care_types"
+    }, {
+      LeftModelName: "Library::Shelf",
+      LeftValue: "||",
+      Line: "--",
+      RightModelName: "Library::Book",
+      RightValue: "o{",
+      Comment: "BT:shelf, HM:books"
+    }, {
+      LeftModelName: "Author",
+      LeftValue: "|o",
+      Line: "--",
+      RightModelName: "Library::Book",
+      RightValue: "o{",
+      Comment: "BT:curator"
+    }, {
+      LeftModelName: "Category",
+      LeftValue: "|o",
+      Line: "--",
+      RightModelName: "Category",
+      RightValue: "o{",
+      Comment: "HM:children, BT:parent"
+    }, {
+      LeftModelName: "Post",
+      LeftValue: "|o",
+      Line: "--",
+      RightModelName: "PageView",
+      RightValue: "o{",
+      Comment: "BT:post"
+    }, {
+      LeftModelName: "Course",
+      LeftValue: "}o",
+      Line: "..",
+      RightModelName: "Student",
+      RightValue: "o{",
+      Comment: "HABTM"
     }])
   end
 end
