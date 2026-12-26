@@ -132,6 +132,8 @@ The setting items are as follows.
 
 Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch to target, the development setup, and how contributions are licensed (MIT, no CLA).
 
+Please do not report security problems in a public issue; see [SECURITY.md](SECURITY.md) for how to report them privately.
+
 ## Trademarks
 
 This project is not affiliated with, endorsed by, or sponsored by Rails, The Rails Foundation, the Mermaid project, or Mermaid Chart Inc. Rails and Ruby on Rails are registered trademarks of David Heinemeier Hansson. Mermaid Chart Inc. has registered or applied for the trademarks MERMAID CHART and MERMAID in the United States. All other trademarks are the property of their respective owners.
