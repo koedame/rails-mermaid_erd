@@ -209,7 +209,10 @@ describe "generated viewer network traffic" do
       wait_until("the diagram to draw User") { drawn_text.include?("User") }
 
       click_button("Copy Mermaid Code")
-      wait_until("the Mermaid code to be copied") { @browser.evaluate("navigator.clipboard.readText()").start_with?("erDiagram") }
+      wait_until("the Mermaid code to be copied") do
+        @browser.execute("navigator.clipboard.readText().then((text) => { window.copiedText = text })")
+        @browser.evaluate("window.copiedText || ''").start_with?("erDiagram")
+      end
 
       click_button("Download SVG File")
       wait_until("the SVG to be saved", seconds: 60) { HeadlessBrowser.downloaded?(download_dir, "mermaid_erd.svg") }
