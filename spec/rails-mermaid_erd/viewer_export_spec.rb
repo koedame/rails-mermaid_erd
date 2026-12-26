@@ -45,9 +45,7 @@ describe "generated viewer exports" do
     Rake::Task["mermaid_erd"].invoke
     @browser.resize(width: 1280, height: 1200)
     @browser.go_to("about:blank")
-    page = @browser.page
-    context = page.context_id ? {browserContextId: page.context_id} : {}
-    page.command("Browser.setDownloadBehavior", behavior: "allow", downloadPath: download_dir, **context)
+    HeadlessBrowser.allow_downloads(@browser, download_dir)
   end
 
   after do
@@ -74,9 +72,8 @@ describe "generated viewer exports" do
   end
 
   def downloaded(name)
-    path = File.join(download_dir, name)
-    wait_until("#{name} to be downloaded") { File.exist?(path) && File.size(path) > 0 && Dir[File.join(download_dir, "*.crdownload")].empty? }
-    path
+    wait_until("#{name} to be downloaded") { HeadlessBrowser.downloaded?(download_dir, name) }
+    File.join(download_dir, name)
   end
 
   def drawn_size

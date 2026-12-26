@@ -10,4 +10,23 @@ module HeadlessBrowser
     warn "Chrome printed this before the launch timed out:\n#{e.output}"
     raise
   end
+
+  def self.allow_downloads(browser, dir)
+    browser.page.command("Browser.setDownloadBehavior", behavior: "allow", downloadPath: dir, **context_of(browser))
+  end
+
+  def self.allow_clipboard(browser)
+    browser.page.command("Browser.grantPermissions", permissions: %w[clipboardReadWrite clipboardSanitizedWrite], **context_of(browser))
+  end
+
+  def self.downloaded?(dir, name)
+    path = File.join(dir, name)
+    File.exist?(path) && File.size(path) > 0 && Dir[File.join(dir, "*.crdownload")].empty?
+  end
+
+  def self.context_of(browser)
+    id = browser.page.context_id
+    id ? {browserContextId: id} : {}
+  end
+  private_class_method :context_of
 end

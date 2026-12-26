@@ -3,6 +3,7 @@ require "rake"
 require "ferrum"
 require "json"
 require "base64"
+require "tmpdir"
 
 # The README promises that the generated file makes no network requests while
 # it is viewed, so it can be opened offline and shared without telling anyone
@@ -67,8 +68,8 @@ describe "generated viewer network traffic" do
 
   after { FileUtils.rm_f(output_path) }
 
-  def wait_until(what)
-    100.times do
+  def wait_until(what, seconds: 5)
+    (seconds * 20).times do
       return if yield
       sleep 0.05
     end
@@ -188,6 +189,34 @@ describe "generated viewer network traffic" do
       sleep 0.5
 
       expect(@browser.evaluate("document.querySelectorAll('#preview img, #preview svg img, #preview foreignObject').length")).to eq(0)
+      expect(requests_outside_the_file).to eq([])
+    end
+  end
+
+  context "when copying the Mermaid code and saving the diagram as SVG and PNG" do
+    let(:download_dir) { Dir.mktmpdir("mermaid_erd_network_downloads") }
+
+    after { FileUtils.rm_rf(download_dir) }
+
+    def click_button(label)
+      @browser.css("button").find { |button| button.text.strip == label }.click
+    end
+
+    it "does all three and requests nothing except the file itself and data: URLs" do
+      HeadlessBrowser.allow_clipboard(@browser)
+      HeadlessBrowser.allow_downloads(@browser, download_dir)
+      open_viewer(selectModels: %w[User Post])
+      wait_until("the diagram to draw User") { drawn_text.include?("User") }
+
+      click_button("Copy Mermaid Code")
+      wait_until("the Mermaid code to be copied") { @browser.evaluate("navigator.clipboard.readText()").start_with?("erDiagram") }
+
+      click_button("Download SVG File")
+      wait_until("the SVG to be saved", seconds: 60) { HeadlessBrowser.downloaded?(download_dir, "mermaid_erd.svg") }
+
+      click_button("Download PNG File")
+      wait_until("the PNG to be saved", seconds: 60) { HeadlessBrowser.downloaded?(download_dir, "mermaid_erd.png") }
+
       expect(requests_outside_the_file).to eq([])
     end
   end
