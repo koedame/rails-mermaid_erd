@@ -30,12 +30,12 @@ describe RailsMermaidErd::MermaidText do
 
             %% table name: users
             %% table comment: app users
-            User["User / app users"] {
+            "User"["User / app users"] {
                 integer id PK ""
                 integer team_id FK "owning team"
             }
 
-            Team ||--o{ User : "HM:users"
+            "Team" ||--o{ "User" : "HM:users"
       MERMAID
     end
 
@@ -87,8 +87,8 @@ describe RailsMermaidErd::MermaidText do
       expect(output).not_to match(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/)
       expect(output).to include("    %% table name: t ]0;x ")
       expect(output).to include("    %% table comment: c [2J")
-      expect(output).to include(%(        t y n [8m  "k v w 👨‍👩‍👧"))
-      expect(output).to include(%(    User ||--o{ User : "r [0m"))
+      expect(output).to include(%(        t_y n_[8m  "name: n [8m / k v w 👨‍👩‍👧"))
+      expect(output).to include(%(    "User" ||--o{ "User" : "r [0m"))
     end
 
     it "breaks up `%%` in metadata so it can't be read as a Mermaid comment or directive" do
@@ -106,7 +106,7 @@ describe RailsMermaidErd::MermaidText do
       expect(output).not_to include("%%{")
       expect(output).to include("    %% table name: a%b")
       expect(output).to include("    %% table comment: c%{d}%e")
-      expect(output).to include(%(        t%y n%{x}%  "k%{z}%"))
+      expect(output).to include(%(        t_y n__x__  "name: n%{x}% / k%{z}%"))
     end
 
     it "draws a model that has a table comment under a heading of its name and the comment, keeping the name as the entity id" do
@@ -120,9 +120,9 @@ describe RailsMermaidErd::MermaidText do
 
       output = described_class.build(result)
 
-      expect(output).to include(%(    User["User / ユーザー"] {))
-      expect(output).to include("    Post {")
-      expect(output).to include(%(    User ||--o{ Post : ""))
+      expect(output).to include(%(    "User"["User / ユーザー"] {))
+      expect(output).to include(%(    "Post" {))
+      expect(output).to include(%(    "User" ||--o{ "Post" : ""))
     end
 
     it "sanitises the table comment in the heading so quotes and newlines can't break the diagram" do
@@ -131,7 +131,7 @@ describe RailsMermaidErd::MermaidText do
         Relations: []
       }
 
-      expect(described_class.build(result)).to include(%(    Admin--Tag["Admin--Tag / tag #quot;kind#quot; second line"] {))
+      expect(described_class.build(result)).to include(%(    "Admin--Tag"["Admin--Tag / tag #quot;kind#quot; second line"] {))
     end
 
     it "replaces every ':' in namespaced model names with '-' so Mermaid can parse them (matching the viewer)" do
@@ -141,8 +141,8 @@ describe RailsMermaidErd::MermaidText do
       }
 
       output = described_class.build(result)
-      expect(output).to include("    Admin--User {")
-      expect(output).to include("    Admin--Team ||--o{ Admin--User : ")
+      expect(output).to include(%(    "Admin--User" {))
+      expect(output).to include(%(    "Admin--Team" ||--o{ "Admin--User" : ))
     end
   end
 end

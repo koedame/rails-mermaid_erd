@@ -69,7 +69,7 @@ class RailsMermaidErd::Builder
           end
           model[:Columns] << {
             name: column.name,
-            type: column.type,
+            type: column.type || column.sql_type,
             key: key,
             comment: column.comment
           }

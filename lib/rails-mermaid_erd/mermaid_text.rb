@@ -15,12 +15,9 @@ class RailsMermaidErd::MermaidText
   # newline (added by the rake task's `puts`), it is byte-identical to the
   # viewer's "all toggles on" output.
   #
-  # Comment values come from arbitrary DB metadata, so they are sanitised the
-  # same way the viewer's renderer must (and now does): newlines collapse to a
-  # space (a newline would split a label or terminate a `%%` line mid-diagram)
-  # and a literal `"` becomes Mermaid's `#quot;` entity (an unescaped quote
-  # closes the quoted label early). Keep this byte-aligned with the viewer at
-  # index.html.erb:809-845.
+  # Names, types and comments come from arbitrary DB metadata, so they are
+  # rewritten into what Mermaid's grammar accepts, the same way the viewer's
+  # `mermaidErd` (index.html.erb) does it. Keep the two byte-aligned.
   HEADER = [
     "erDiagram",
     "    %% --------------------------------------------------------",
@@ -30,6 +27,10 @@ class RailsMermaidErd::MermaidText
     ""
   ].freeze
 
+  NOT_IN_ATTRIBUTE_WORD = /[^*A-Za-z0-9\-_\[\]().,\u00C0-\u{10FFFF}]/
+  UNREADABLE_ATTRIBUTE_START = /\A(?![*A-Za-z_\u00C0-\u{10FFFF}])|\A[[:space:]\u{FEFF}]|\A(?:pk|fk|uk)(?![A-Za-z0-9_])/i
+  DIRECTION_STATEMENT = /(direction)[[:space:]\u{FEFF}](?=[[:space:]\u{FEFF}]*(?:TB|BT|RL|LR))/i
+
   class << self
     # `result` is the hash returned by RailsMermaidErd::Builder.model_data.
     def build(result)
@@ -38,25 +39,26 @@ class RailsMermaidErd::MermaidText
       result[:Models].each do |model|
         lines << "    %% table name: #{one_line(model[:TableName])}"
         lines << "    %% table comment: #{one_line(model[:TableComment])}"
-        # Mermaid entity names can't contain ":", so namespaced models like
-        # `Admin::User` are written as `Admin-User` (matches the front-end).
-        name = model[:ModelName].tr(":", "-")
+        name = entity_name(model[:ModelName])
         # A model with a table comment gets Mermaid's entity alias, so its
         # heading reads "Model / comment" while relations keep using the name.
         comment = one_line(model[:TableComment])
-        alias_label = comment.empty? ? "" : %(["#{name} / #{comment.gsub('"', "#quot;")}"])
-        lines << "    #{name}#{alias_label} {"
+        alias_label = comment.empty? ? "" : %(["#{name} / #{alias_text(comment)}"])
+        lines << %(    "#{name}"#{alias_label} {)
         model[:Columns].each do |column|
-          lines << "        #{one_line(column[:type])} #{one_line(column[:name])} #{column[:key]} #{quoted(column[:comment])}"
+          type = column[:type].to_s.empty? ? "unknown" : column[:type]
+          column_name = attribute_word(column[:name])
+          comment = column_comment(column, column_name)
+          lines << "        #{attribute_word(type)} #{column_name} #{column[:key]} #{quoted(comment)}"
         end
         lines << "    }"
         lines << ""
       end
 
       result[:Relations].each do |relation|
-        left = relation[:LeftModelName].tr(":", "-")
-        right = relation[:RightModelName].tr(":", "-")
-        lines << "    #{left} #{relation[:LeftValue]}#{relation[:Line]}#{relation[:RightValue]} #{right} : #{quoted(relation[:Comment])}"
+        left = entity_name(relation[:LeftModelName])
+        right = entity_name(relation[:RightModelName])
+        lines << %(    "#{left}" #{relation[:LeftValue]}#{relation[:Line]}#{relation[:RightValue]} "#{right}" : #{quoted(relation[:Comment])})
       end
 
       lines.join("\n")
@@ -78,7 +80,34 @@ class RailsMermaidErd::MermaidText
     # entity so a comment can't close the string early.
     def quoted(value)
       escaped = one_line(value).gsub('"', "#quot;")
+      escaped = escaped.gsub("~", entity("~")) if escaped.count("~") > 1
       "\"#{escaped}\""
+    end
+
+    def entity_name(model_name)
+      model_name.tr(":", "-")
+    end
+
+    def alias_text(value)
+      value
+        .gsub('"', "#quot;")
+        .gsub(/[%\\]/) { |char| entity(char) }
+        .gsub(DIRECTION_STATEMENT) { "#{Regexp.last_match(1)}#{entity(" ")}" }
+    end
+
+    def entity(char)
+      "##{char.ord};"
+    end
+
+    def attribute_word(value)
+      word = one_line(value).gsub(NOT_IN_ATTRIBUTE_WORD, "_")
+      UNREADABLE_ATTRIBUTE_START.match?(word) ? "_#{word}" : word
+    end
+
+    def column_comment(column, written_name)
+      return column[:comment] if written_name == column[:name].to_s
+
+      ["name: #{column[:name]}", column[:comment]].reject { |part| part.to_s.empty? }.join(" / ")
     end
   end
 end
