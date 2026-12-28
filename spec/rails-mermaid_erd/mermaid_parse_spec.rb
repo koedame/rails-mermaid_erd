@@ -32,15 +32,29 @@ describe "diagram source for database names, types and comments, as the bundled 
     {Models: models, Relations: relations}
   end
 
+  def wait_until(what)
+    100.times do
+      return if yield
+      sleep 0.05
+    end
+    raise "timed out waiting for #{what}"
+  end
+
+  def settled(promise, source)
+    @browser.execute("window.settled = undefined; #{promise}.then((value) => { window.settled = value })", source)
+    wait_until("Mermaid to answer") { @browser.evaluate("window.settled !== undefined") }
+    @browser.evaluate("window.settled")
+  end
+
   def parse_error(source)
     @browser.go_to("about:blank")
     @browser.add_script_tag(path: File.expand_path("../../lib/templates/vendor/mermaid.min.js", __dir__))
-    @browser.evaluate("mermaid.parse(arguments[0]).then(() => '', (error) => String(error.message || error))", source)
+    settled("mermaid.parse(arguments[0]).then(() => '', (error) => String(error.message || error))", source)
   end
 
   def relationship_count(source)
     parse_error(source)
-    @browser.evaluate("mermaid.mermaidAPI.getDiagramFromText(arguments[0]).then((diagram) => diagram.db.getRelationships().length)", source)
+    settled("mermaid.mermaidAPI.getDiagramFromText(arguments[0]).then((diagram) => diagram.db.getRelationships().length)", source)
   end
 
   def printed(result)
@@ -158,14 +172,6 @@ describe "diagram source for database names, types and comments, as the bundled 
     end
 
     after { FileUtils.rm_f(output_path) }
-
-    def wait_until(what)
-      100.times do
-        return if yield
-        sleep 0.05
-      end
-      raise "timed out waiting for #{what}"
-    end
 
     def copied_code
       @browser.css("button").find { |button| button.text.strip == "Copy Mermaid Code" }.click
