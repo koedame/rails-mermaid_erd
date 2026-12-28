@@ -1646,6 +1646,8 @@
         }
         const onCopyUrl = () => clipboardWrite(location.href, isCopiedUrl)
 
+        const entity = (char) => `#${char.charCodeAt(0)};`
+
         const mermaidErd = Vue.computed(() => {
           // Comment metadata is arbitrary DB text. A newline would split a
           // label or terminate a `%%` line mid-diagram (and no other control
@@ -1657,7 +1659,22 @@
           // `%%{`), and escape `"` as Mermaid's `#quot;` entity. Kept in
           // lockstep with the Ruby renderer (lib/rails-mermaid_erd/mermaid_text.rb).
           const oneLine = (v) => String(v ?? '').replace(/\p{Cc}+/gu, ' ').replace(/%%+/g, '%')
-          const quoted = (v) => `"${oneLine(v).replace(/"/g, '#quot;')}"`
+          const quoted = (v) => {
+            const escaped = oneLine(v).replace(/"/g, '#quot;')
+            return `"${escaped.split('~').length > 2 ? escaped.replaceAll('~', entity('~')) : escaped}"`
+          }
+          const entityName = (modelName) => modelName.replace(/:/g, '-')
+          const aliasText = (v) => v
+            .replace(/"/g, '#quot;')
+            .replace(/[%\\]/g, entity)
+            .replace(/(direction)\s(?=\s*(?:TB|BT|RL|LR))/gi, (_, word) => word + entity(' '))
+          const attributeWord = (v) => {
+            const word = oneLine(v).replace(/[^*A-Za-z0-9\-_\[\]().,\u{C0}-\u{10FFFF}]/gu, '_')
+            return /^(?![*A-Za-z_\u{C0}-\u{10FFFF}])|^\s|^(?:pk|fk|uk)(?![A-Za-z0-9_])/iu.test(word) ? `_${word}` : word
+          }
+          const columnComment = (column, writtenName) => writtenName === column.name
+            ? column.comment
+            : [`name: ${column.name}`, column.comment].filter(Boolean).join(' / ')
 
           const lines = []
           lines.push('erDiagram')
@@ -1671,17 +1688,19 @@
           filteredData.value.Models.forEach(model => {
             lines.push(`    %% table name: ${oneLine(model.TableName)}`)
             lines.push(`    %% table comment: ${oneLine(model.TableComment)}`)
-            const entityName = model.ModelName.replace(/:/g, '-')
+            const name = entityName(model.ModelName)
             // Mermaid's entity alias: the id stays the model name (relations
             // refer to it), the heading shows "Model / table comment".
             const entityAlias = isShowTableComment.value && oneLine(model.TableComment) !== ''
-              ? `["${entityName} / ${oneLine(model.TableComment).replace(/"/g, '#quot;')}"]`
+              ? `["${name} / ${aliasText(oneLine(model.TableComment))}"]`
               : ''
-            lines.push(`    ${entityName}${entityAlias} {`)
+            lines.push(`    "${name}"${entityAlias} {`)
 
             if (columnMode.value !== 'none') {
               model.Columns.filter(column => columnMode.value === 'all' || column.key).forEach(column => {
-                lines.push(`        ${oneLine(column.type)} ${oneLine(column.name)} ${isShowKey.value ? column.key : ''} ${isShowComment.value ? quoted(column.comment) : ''}`)
+                const columnName = attributeWord(column.name)
+                const comment = isShowComment.value ? quoted(columnComment(column, columnName)) : ''
+                lines.push(`        ${attributeWord(column.type || 'unknown')} ${columnName} ${isShowKey.value ? column.key : ''} ${comment}`)
               })
             }
 
@@ -1690,11 +1709,8 @@
           });
 
           filteredData.value.Relations.forEach(relation => {
-            if (isShowRelationComment.value) {
-              lines.push(`    ${relation.LeftModelName.replace(/:/g, '-')} ${relation.LeftValue}${relation.Line}${relation.RightValue} ${relation.RightModelName.replace(/:/g, '-')} : ${quoted(relation.Comment)}`)
-            } else {
-              lines.push(`    ${relation.LeftModelName.replace(/:/g, '-')} ${relation.LeftValue}${relation.Line}${relation.RightValue} ${relation.RightModelName.replace(/:/g, '-')} : ""`)
-            }
+            const comment = isShowRelationComment.value ? quoted(relation.Comment) : '""'
+            lines.push(`    "${entityName(relation.LeftModelName)}" ${relation.LeftValue}${relation.Line}${relation.RightValue} "${entityName(relation.RightModelName)}" : ${comment}`)
           });
 
           return lines.join("\n")
@@ -1765,7 +1781,10 @@
         // Track the in-flight render so a late-completing render can't
         // overwrite a more recent one when the user toggles options rapidly.
         let renderToken = 0
-        const QUOTE_STAND_IN = '\uE000'
+        const STAND_INS = [
+          ['#quot;', '\uE000', '&quot;'],
+          ...['%', '\\', '~', ' '].map((char, i) => [entity(char), String.fromCharCode(0xE001 + i), char])
+        ]
         const reRender = async () => {
           const myToken = ++renderToken
           const source = mermaidErd.value
@@ -1798,10 +1817,11 @@
           let svg
           try {
             // With HTML labels off, Mermaid draws a `#quot;` entity as the
-            // literal text `&quot;`. Hand it a private-use stand-in and turn
-            // that into a real entity in the SVG it returns.
-            const result = await mermaid.render('mermaid-erd', source.replaceAll('#quot;', QUOTE_STAND_IN))
-            svg = result.svg.replaceAll(QUOTE_STAND_IN, '&quot;')
+            // literal text `&quot;`. Hand it a private-use stand-in for each
+            // entity and turn that into the character in the SVG it returns.
+            const withStandIns = STAND_INS.reduce((text, [entity, standIn]) => text.replaceAll(entity, standIn), source)
+            const result = await mermaid.render('mermaid-erd', withStandIns)
+            svg = STAND_INS.reduce((text, [, standIn, drawn]) => text.replaceAll(standIn, () => drawn), result.svg)
           } catch (err) {
             // Deliberately do NOT update lastRenderKey on failure — otherwise
             // the next attempt with the same selection would short-circuit

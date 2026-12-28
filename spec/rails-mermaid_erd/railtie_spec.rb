@@ -25,8 +25,14 @@ describe RailsMermaidErd::Railtie do
     # we claim to ship — if a future refactor renames lib/tasks/mermaid_erd.rake
     # without updating the railtie, this catches it.
     rake_blocks = described_class.instance_variable_get(:@rake_tasks)
-    expect { rake_blocks.first.call }.not_to raise_error
-    expect(Rake::Task.task_defined?("mermaid_erd")).to be true
+    original_application = Rake.application
+    begin
+      Rake.application = Rake::Application.new
+      expect { rake_blocks.first.call }.not_to raise_error
+      expect(Rake::Task.task_defined?("mermaid_erd")).to be true
+    ensure
+      Rake.application = original_application
+    end
   end
 end
 
