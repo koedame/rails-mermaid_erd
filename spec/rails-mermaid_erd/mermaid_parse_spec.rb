@@ -28,7 +28,7 @@ describe "diagram source for database names, types and comments, as the bundled 
     {LeftModelName: left, LeftValue: "||", Line: "--", RightValue: "o{", RightModelName: right, Comment: "HM:items"}
   end
 
-  def schema(*models, relations: [])
+  def schema(models, relations = [])
     {Models: models, Relations: relations}
   end
 
@@ -64,7 +64,7 @@ describe "diagram source for database names, types and comments, as the bundled 
   %w[Style Class End One Many To Subgraph Style::Guide End::User One::Thing].each do |name|
     context "when a model is named #{name}" do
       it "is accepted by Mermaid, relation included" do
-        result = schema(model(name), model("Item"), relations: [relation(name, "Item")])
+        result = schema([model(name), model("Item")], [relation(name, "Item")])
 
         expect(parse_error(printed(result))).to eq("")
         expect(relationship_count(printed(result))).to eq(1)
@@ -75,7 +75,7 @@ describe "diagram source for database names, types and comments, as the bundled 
   ["2fa_secret", "1st_name", "pk", "fk", "UK", "pk-id", "-flag", "first name", "price$", "a/b", "why?", "a:b", "a#b", "ratio%", "a`b", %(say "hi")].each do |name|
     context "when a column is named #{name.inspect}" do
       it "is accepted by Mermaid" do
-        result = schema(model("Item", columns: [column(name)]))
+        result = schema([model("Item", columns: [column(name)])])
 
         expect(parse_error(printed(result))).to eq("")
       end
@@ -84,7 +84,7 @@ describe "diagram source for database names, types and comments, as the bundled 
 
   context "when a column name has to be rewritten" do
     it "keeps the original name in the column comment, ahead of the comment the column already has" do
-      result = schema(model("Item", columns: [column("2fa_secret"), column("first name", comment: "given name"), column("pk_id"), column("名前")]))
+      result = schema([model("Item", columns: [column("2fa_secret"), column("first name", comment: "given name"), column("pk_id"), column("名前")])])
 
       output = printed(result)
 
@@ -98,7 +98,7 @@ describe "diagram source for database names, types and comments, as the bundled 
   ["character varying", "geometry(Point, 4326)", %("MyType"), "uk.price", "enum('a','b')", nil, ""].each do |type|
     context "when a column type is #{type.inspect}" do
       it "is accepted by Mermaid" do
-        result = schema(model("Item", columns: [column("value", type: type)]))
+        result = schema([model("Item", columns: [column("value", type: type)])])
 
         expect(parse_error(printed(result))).to eq("")
       end
@@ -132,7 +132,7 @@ describe "diagram source for database names, types and comments, as the bundled 
   ["tax rate 10% items", 'a\b', "税率 10% の商品", "text direction LR", "sort Direction  tbd"].each do |comment|
     context "when a table comment is #{comment.inspect}" do
       it "is accepted by Mermaid, relation included" do
-        result = schema(model("Item", comment: comment), model("Order"), relations: [relation("Item", "Order")])
+        result = schema([model("Item", comment: comment), model("Order")], [relation("Item", "Order")])
 
         expect(parse_error(printed(result))).to eq("")
         expect(relationship_count(printed(result))).to eq(1)
@@ -142,7 +142,7 @@ describe "diagram source for database names, types and comments, as the bundled 
 
   context "when a column comment holds two tildes" do
     it "is accepted by Mermaid" do
-      result = schema(model("Item", columns: [column("size", comment: "1~10, 20~30")]))
+      result = schema([model("Item", columns: [column("size", comment: "1~10, 20~30")])])
 
       expect(parse_error(printed(result))).to eq("")
     end
@@ -150,12 +150,12 @@ describe "diagram source for database names, types and comments, as the bundled 
 
   context "when the viewer draws all of them with every detail turned on" do
     let(:result) do
-      schema(
+      models = [
         model("Class", comment: "text direction LR"),
         model("End", comment: 'C:\tmp', columns: [column("pk", type: "character varying")]),
-        model("Style::Guide", comment: "税率 10% の商品", columns: [column("2fa_secret"), column("value", type: nil), column("size", comment: "1~10, 20~30")]),
-        relations: [relation("Style::Guide", "End"), relation("End", "Class")]
-      )
+        model("Style::Guide", comment: "税率 10% の商品", columns: [column("2fa_secret"), column("value", type: nil), column("size", comment: "1~10, 20~30")])
+      ]
+      schema(models, [relation("Style::Guide", "End"), relation("End", "Class")])
     end
 
     before do
