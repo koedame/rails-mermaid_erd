@@ -130,6 +130,12 @@ Die Konfigurationsparameter sind wie folgt.
 | `ignore_tables` | Array von regulären Ausdrücken als Zeichenketten. Tabellen, deren `table_name` einem Muster entspricht, werden zusammen mit allen darauf verweisenden Relationen aus dem erzeugten ERD ausgeschlossen. Nützlich, um Audit-Log-Modelle, weich gelöschte oder veraltete Tabellen oder anderes störendes Rauschen auszublenden. Die Muster werden mit `Regexp.new` kompiliert, daher müssen Backslashes innerhalb von YAML-Zeichenketten escapet werden (z. B. `"\\Aaudit_"`). | `[]` |
 | `viewer_defaults` | Ansicht, mit der sich der Viewer öffnet, wenn die URL keinen gespeicherten Zustand enthält, und zu der **Zurücksetzen** zurückkehrt; ein Link mit eigenem Zustand hat immer Vorrang. `models`: Array der Modellnamen, die anfangs ausgewählt sind (ein Name, der nicht im ERD vorkommt, wird beim Erzeugen der Datei mit einer Warnung übersprungen). `columns`: `all`, `keys` (nur Primär- und Fremdschlüssel) oder `none` – dieselben Optionen wie „Spalten“ in der Seitenleiste. Praktisch, um eine große Anwendung mit den Modellen zu öffnen, bei denen man meist beginnt. | `models: []` (keine Auswahl), `columns: all` |
 
+## Mitwirken
+
+Issues und Pull Requests sind willkommen. In [CONTRIBUTING.md](CONTRIBUTING.md) stehen der Ziel-Branch, die Einrichtung der Entwicklungsumgebung und die Lizenz für Beiträge (MIT, kein CLA).
+
+Bitte melden Sie Sicherheitsprobleme nicht in einem öffentlichen Issue; wie Sie sie vertraulich melden, steht in [SECURITY.md](SECURITY.md).
+
 ## Marken
 
 Dieses Projekt steht in keiner Verbindung zu Rails, der Rails Foundation, dem Mermaid-Projekt oder Mermaid Chart Inc. und wird von ihnen weder unterstützt noch gesponsert. Rails und Ruby on Rails sind eingetragene Marken von David Heinemeier Hansson. Mermaid Chart Inc. hat die Marken MERMAID CHART und MERMAID in den USA eingetragen oder angemeldet. Alle übrigen Marken sind Eigentum ihrer jeweiligen Inhaber.

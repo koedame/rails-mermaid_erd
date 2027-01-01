@@ -130,6 +130,12 @@ Les paramètres de configuration sont les suivants.
 | `ignore_tables` | Tableau de chaînes d'expressions régulières. Les tables dont le `table_name` correspond à l'un des motifs sont exclues du diagramme ERD généré, ainsi que toutes les relations qui les ciblent. Utile pour exclure les modèles de journaux d'audit, les tables supprimées logiquement ou héritées, ou tout autre bruit que vous ne souhaitez pas afficher. Les motifs sont compilés avec `Regexp.new`, il faut donc échapper les barres obliques inverses dans les chaînes YAML (par ex. `"\\Aaudit_"`). | `[]` |
 | `viewer_defaults` | Vue avec laquelle le visualiseur s'ouvre quand l'URL ne porte aucun état enregistré, et à laquelle **Réinitialiser** revient ; un lien qui contient son propre état l'emporte toujours. `models` : tableau des noms de modèles sélectionnés au départ (un nom absent de l'ERD est ignoré avec un avertissement lors de la génération du fichier). `columns` : `all`, `keys` (clés primaires et étrangères uniquement) ou `none`, les mêmes choix que « Colonnes » dans la barre latérale. Utile pour ouvrir une grande application sur les modèles par lesquels on commence d'habitude. | `models: []` (aucune sélection), `columns: all` |
 
+## Contribuer
+
+Les issues et les pull requests sont les bienvenues. Consultez [CONTRIBUTING.md](CONTRIBUTING.md) pour la branche à cibler, la mise en place de l’environnement de développement et la licence des contributions (MIT, sans CLA).
+
+Ne signalez pas de problème de sécurité dans une issue publique ; [SECURITY.md](SECURITY.md) explique comment le signaler en privé.
+
 ## Marques
 
 Ce projet n'est affilié ni à Rails, ni à The Rails Foundation, ni au projet Mermaid, ni à Mermaid Chart Inc., et n'est ni approuvé ni parrainé par eux. Rails et Ruby on Rails sont des marques déposées de David Heinemeier Hansson. Mermaid Chart Inc. a déposé ou enregistré les marques MERMAID CHART et MERMAID aux États-Unis. Toutes les autres marques appartiennent à leurs propriétaires respectifs.

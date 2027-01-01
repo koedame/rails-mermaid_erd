@@ -78,8 +78,8 @@ sha256sum ../../lib/templates/vendor/tailwind.css
 
 Then update `CHECKSUMS.txt` and regenerate the license list. The CLI finds a class only when it appears
 in the template as a complete string. A class name assembled at runtime
-(`'bg-' + color`) is not found, so write the whole class out or add it to
-`safelist` in `tailwind.config.js`. Every class the template builds in a
+(`'bg-' + color`) is not found, so write the whole class out or list it in
+`@source inline("…")` in `script/tailwind/input.css`. Every class the template builds in a
 `:class` binding is already written out in full.
 
 After a refresh, regenerate `docs/example.html` per `RELEASE.md`.

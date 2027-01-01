@@ -127,6 +127,12 @@ push / pull request ごとに CI で検証している Ruby × Rails の組み�
 | `ignore_tables` | 正規表現文字列の配列。`table_name` がいずれかのパターンに一致するテーブルは、それに紐づく関連線も含めて生成されるERDから除外されます。監査ログ系のモデル・論理削除済み/レガシーなテーブル・ノイズが多くて描画したくないテーブルを除外したい場合に有用です。パターンは `Regexp.new` でコンパイルされるため、YAML文字列内ではバックスラッシュをエスケープしてください(例: `"\\Aaudit_"`)。 | `[]` |
 | `viewer_defaults` | URL に保存済みの状態が無いときにビューアが最初に開く表示と、**リセット**で戻る表示。状態を持つリンクは常にそちらが優先されます。`models`: 最初に選択しておくモデル名の配列(ERD に無い名前は、ファイル生成時に警告を出して無視されます)。`columns`: `all` / `keys`(主キーと外部キーのみ)/ `none`。サイドバーの「カラム」と同じ選択肢です。大きなアプリで、いつも最初に見るモデルから開きたいときに使います。 | `models: []`(何も選択しない)、`columns: all` |
 
+## コントリビューション
+
+Issue と Pull Request を歓迎します。向ける先のブランチ、開発環境の作り方、提供いただいた内容のライセンス (MIT、CLA なし) は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+
+セキュリティの問題は公開の Issue に書かないでください。非公開で報告する方法は [SECURITY.md](SECURITY.md) を参照してください。
+
 ## 商標
 
 このプロジェクトは、Rails、The Rails Foundation、Mermaid プロジェクト、Mermaid Chart Inc. と提携しておらず、これらの公認・後援も受けていません。Rails と Ruby on Rails は David Heinemeier Hansson の登録商標です。Mermaid Chart Inc. は、米国で MERMAID CHART と MERMAID の商標を登録または出願しています。そのほかの商標は、それぞれの権利者に帰属します。

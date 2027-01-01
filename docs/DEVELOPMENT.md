@@ -43,7 +43,12 @@ docker compose up -d
 
 Note: The initial build may take several minutes as it needs to install system dependencies in the Alpine Linux container.
 
-3. Setup the test database
+3. Install the gems (the image does not include them)
+```bash
+docker compose exec devcontainer bundle install
+```
+
+4. Setup the test database
 ```bash
 # Load schema.rb into the test database for the dummy application
 docker compose exec -w /workspace/spec/dummy devcontainer bundle exec rails db:setup RAILS_ENV=test
@@ -51,7 +56,7 @@ docker compose exec -w /workspace/spec/dummy devcontainer bundle exec rails db:s
 
 `db:setup` runs `db:schema:load`, which matches what `.github/workflows/run-test.yml` does in CI.
 
-4. Run tests to verify the setup
+5. Run tests to verify the setup
 ```bash
 docker compose exec devcontainer bundle exec rspec
 ```
@@ -67,7 +72,6 @@ If all tests pass and you see a coverage report, your development environment is
     - Contains User, Post, Comment, and other models for testing
 - `/docs`: Documentation
 - `/.github`: GitHub Actions configuration
-- `/.devcontainer`: Development container settings
 
 ## Dependencies
 ### Production
@@ -198,13 +202,14 @@ All public-facing development artifacts are written in **English**:
 `README.md` (English) is the canonical README; each UI locale has a translation at `README.<locale>.md` (e.g. `README.ja.md`, `README.zh-CN.md`). Update the English README in the same PR as a user-facing change and keep the translations and the language-switcher list in sync where you can; the English version is authoritative if they diverge. UI strings in `lib/templates/index.html.erb` live in the `window.i18n` block and must be kept in sync across every locale listed in `window.locales`.
 
 ## CI/CD
-Three GitHub Actions workflows run on each contribution:
+Four GitHub Actions workflows check the repository:
 
 | Workflow                                    | Triggers                                              | What it runs                                                                                              |
 | ------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/run-test.yml`            | push / PR to `main` or `develop`                      | `bundle exec rspec` against the dummy app on PostgreSQL 14, across a Ruby × Rails matrix (see Appraisals) |
+| `.github/workflows/run-test.yml`            | push / PR to `main` or `develop`                      | `bundle exec rspec` against the dummy app on PostgreSQL 14, across a Ruby × Rails matrix (see Appraisals), and the README's Installation steps on a new Rails app (`script/check-readme-install.sh`) |
 | `.github/workflows/coding-style-check.yml`  | push / PR to `main` or `develop`                      | `bundle exec standardrb` (StandardRb) on Ruby 3.4                                                         |
 | `.github/workflows/codeql-analysis.yml`     | push / PR to `develop`, plus a weekly cron            | CodeQL Ruby analysis                                                                                      |
+| `.github/workflows/audit.yml`               | push to `main` or `develop`, PR that changes a lock file or a vendored bundle, plus a weekly cron | `bundler-audit`, and `npm audit` of the Tailwind build tool and of the vendored JS bundles |
 
 CI uses `ruby/setup-ruby` and a `services.postgres` container directly — no `compose.ci.yml`. Dependabot watches three ecosystems — Docker, Bundler, and GitHub Actions (see `.github/dependabot.yml`). Minor and patch gem updates arrive together as one weekly PR on a `dependabot/bundler/bundler-minor-patch-<hash>` branch (titled "Bump the bundler-minor-patch group with N updates", or "Bump <gem> from X to Y in the bundler-minor-patch group" when only one gem changed), so `Gemfile.lock` is updated and tested once instead of conflicting across many PRs. Major gem updates and security updates still open one PR per gem. Dependabot PRs are merged once CI is green.
 
@@ -219,7 +224,8 @@ Local commands inside the dev container:
 # Regenerate gemfiles/*.gemfile after editing Appraisals
 docker compose exec devcontainer bundle exec appraisal install
 
-# Run rspec against one appraisal (Rails 7.2 example)
+# Run rspec against one appraisal (Rails 7.2 example; install its gems first)
+docker compose exec -e BUNDLE_GEMFILE=/workspace/gemfiles/rails_7_2.gemfile devcontainer bundle install
 docker compose exec -e BUNDLE_GEMFILE=/workspace/gemfiles/rails_7_2.gemfile devcontainer bundle exec rspec
 ```
 
