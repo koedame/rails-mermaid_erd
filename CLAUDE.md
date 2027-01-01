@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Ruby gem that adds a `mermaid_erd` Rake task to a host Rails app. The task introspects the app's ActiveRecord models and emits a single self-contained HTML file at `<app_root>/mermaid_erd/index.html` containing a Vue 3 + Mermaid.js editor (Tailwind + i18n en/ja, all inlined — no build step). The generated file is meant to be opened directly in a browser or hosted statically.
+A Ruby gem that adds a `mermaid_erd` Rake task to a host Rails app. The task introspects the app's ActiveRecord models and emits a single self-contained HTML file at `<app_root>/mermaid_erd/index.html` containing a Vue 3 + Mermaid.js editor (Tailwind + i18n, all inlined — no build step). The generated file is meant to be opened directly in a browser or hosted statically.
 
 ## Commands
 
@@ -12,6 +12,7 @@ All commands run inside the dev container (`docker compose exec devcontainer ...
 
 ```bash
 # First-time setup (after `docker compose up -d`):
+docker compose exec devcontainer bundle install
 docker compose exec -w /workspace/spec/dummy devcontainer bundle exec rails db:setup RAILS_ENV=test
 
 # Run the full RSpec suite (coverage via SimpleCov drops in /coverage):
@@ -28,7 +29,8 @@ docker compose exec devcontainer bundle exec standardrb --fix
 # Exercise the generator end-to-end against the dummy app — writes spec/dummy/mermaid_erd/index.html:
 docker compose exec -w /workspace/spec/dummy devcontainer bundle exec rails mermaid_erd RAILS_ENV=test
 
-# Run rspec against one row of the matrix (Rails 7.2 example):
+# Run rspec against one row of the matrix (Rails 7.2 example; install its gems first):
+docker compose exec -e BUNDLE_GEMFILE=/workspace/gemfiles/rails_7_2.gemfile devcontainer bundle install
 docker compose exec -e BUNDLE_GEMFILE=/workspace/gemfiles/rails_7_2.gemfile devcontainer bundle exec rspec
 
 # Regenerate gemfiles/*.gemfile after editing Appraisals at the repo root:
@@ -39,7 +41,7 @@ CI runs natively on GitHub Actions via `ruby/setup-ruby` + `services.postgres` (
 
 ## Architecture
 
-- **`lib/rails-mermaid_erd.rb`** — declares the `mermaid_erd` Rake task. It calls `Builder.model_data`, then evaluates `lib/templates/index.html.erb` with `version`, `app_name`, `logo`, `result` (the schema dump), and `viewer_defaults` in scope, and writes the rendered HTML to the path from `Configuration#result_path`. ERB binding is the entire integration contract between Ruby and the front-end.
+- **`lib/tasks/mermaid_erd.rake`** — the `mermaid_erd` Rake task (and `mermaid_erd:print`), loaded by `lib/rails-mermaid_erd/railtie.rb`. It calls `Builder.model_data`, then evaluates `lib/templates/index.html.erb` with `version`, `app_name`, `logo`, `result` (the schema dump), and `viewer_defaults` in scope, and writes the rendered HTML to the path from `Configuration#result_path`. ERB binding is the entire integration contract between Ruby and the front-end.
 
 - **`lib/rails-mermaid_erd/builder.rb`** — the only nontrivial Ruby. Calls `Rails.application.eager_load!`, walks `ActiveRecord::Base.descendants`, and emits `{Models: [...], Relations: [...]}`. Three things to know before touching it:
   1. **One relation line per stored link, not per model pair.** Every association is filed under the link it describes (`link_key`): a foreign key column (`belongs_to` on the model holding it, `has_many`/`has_one` on the model it references), a join table (both sides of HABTM), or — for `through:` associations, which store nothing of their own — the pair of models. Only after every model is read does `relation_for` turn each group into one line, so glyphs and grouping never depend on which model sorts first. A foreign key line always puts the referenced model on the left: `||` or `|o` (if any `belongs_to` on that column is optional), then `o{`, or `o|` when only `has_one` points back. Two associations on different columns between the same models are deliberately two lines. Resolve a new association kind through `link_key` rather than searching `Relations` for a line to append to.
@@ -52,7 +54,7 @@ CI runs natively on GitHub Actions via `ruby/setup-ruby` + `services.postgres` (
 
 - **`lib/rails-mermaid_erd/configuration.rb`** — reads `config/mermaid_erd.yml` from the host app via `Rails.root`. Keys: `result_path` (defaults to `mermaid_erd/index.html`), `ignore_tables`, and `viewer_defaults` (`models` and `columns`, the view the viewer opens on and returns to on Reset). Keep new keys backwards-compatible (the merge happens on top of a hardcoded default hash), and validate values eagerly with an `ArgumentError` that names the key.
 
-- **`lib/templates/index.html.erb`** — ~870 lines of Vue 3, Mermaid.js, and Tailwind, all in one file. The two JS bundles and the Tailwind stylesheet (`tailwind.css`, built with the Tailwind CLI from `script/tailwind/` and checked in) are vendored under `lib/templates/vendor/` and inlined at render time (see `RailsMermaidErd.read_gem_asset` in `lib/rails-mermaid_erd.rb`) so the generated HTML has no CDN dependency at runtime — see `lib/templates/vendor/README.md` for the refresh procedure, `CHECKSUMS.txt`, and `LICENSES.md`. **Rebuild `tailwind.css` whenever you add or change a Tailwind class in the template** (the browser no longer compiles classes at runtime). **Regenerate `lib/templates/vendor/LICENSES.md` (`node script/licenses/generate.mjs`) whenever a vendored file or the inline Heroicons change**: the gem and every generated HTML carry its text, and a spec fails if its checksums drift from `CHECKSUMS.txt`. Never reintroduce the Tailwind Play CDN script: it has no licence that allows redistributing it. Schema is injected via `window.SCHEMA_DATA = <%= result.to_json %>`, and the configured starting view via `window.VIEWER_DEFAULTS` (a saved state in the hash wins over it; `reset` and a hash that leaves a field out fall back to it). UI state (selected models, toggles) is serialized to the URL hash as base64 JSON, so links are shareable. Any new field you add in `Builder` is visible here automatically via that JSON dump — coordinate naming. i18n strings live in the `window.i18n` block; both `en` and `ja` must be kept in sync. Mermaid 10+ made `mermaid.render` asynchronous, so `reRender` must stay `async`/`await`; the call sites are fire-and-forget on purpose.
+- **`lib/templates/index.html.erb`** — Vue 3, Mermaid.js, and Tailwind, all in one file. The two JS bundles and the Tailwind stylesheet (`tailwind.css`, built with the Tailwind CLI from `script/tailwind/` and checked in) are vendored under `lib/templates/vendor/` and inlined at render time (see `RailsMermaidErd.read_gem_asset` in `lib/rails-mermaid_erd.rb`) so the generated HTML has no CDN dependency at runtime — see `lib/templates/vendor/README.md` for the refresh procedure, `CHECKSUMS.txt`, and `LICENSES.md`. **Rebuild `tailwind.css` whenever you add or change a Tailwind class in the template** (the browser no longer compiles classes at runtime). **Regenerate `lib/templates/vendor/LICENSES.md` (`node script/licenses/generate.mjs`) whenever a vendored file or the inline Heroicons change**: the gem and every generated HTML carry its text, and a spec fails if its checksums drift from `CHECKSUMS.txt`. Never reintroduce the Tailwind Play CDN script: it has no licence that allows redistributing it. Schema is injected via `window.SCHEMA_DATA = <%= result.to_json %>`, and the configured starting view via `window.VIEWER_DEFAULTS` (a saved state in the hash wins over it; `reset` and a hash that leaves a field out fall back to it). UI state (selected models, toggles) is serialized to the URL hash as base64 JSON, so links are shareable. Any new field you add in `Builder` is visible here automatically via that JSON dump — coordinate naming. i18n strings live in the `window.i18n` block; every locale in `window.locales` must be kept in sync. Mermaid 10+ made `mermaid.render` asynchronous, so `reRender` must stay `async`/`await`; the call sites are fire-and-forget on purpose.
 
 ## Test strategy
 

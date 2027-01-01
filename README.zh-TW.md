@@ -130,6 +130,12 @@ bundle exec rails mermaid_erd:print | mmdc -i - -o er.svg
 | `ignore_tables` | 正規表示式字串陣列。`table_name` 與任意模式相符的資料表，連同指向它們的所有關聯，都將從產生的 ERD 中排除。適用於排除稽核日誌模型、軟刪除/舊版資料表或其他不想渲染的大量雜訊。模式透過 `Regexp.new` 編譯，因此在 YAML 字串中需要跳脫反斜線（例如 `"\\Aaudit_"`）。 | `[]` |
 | `viewer_defaults` | URL 中沒有已儲存狀態時檢視器開啟的初始檢視，也是按下**重設**後回到的檢視；帶有自身狀態的連結一律優先。`models`：初始選取的模型名稱陣列（不在 ERD 中的名稱會在產生檔案時顯示警告並被忽略）。`columns`：`all` / `keys`（僅主鍵與外鍵）/ `none`，與側邊欄「欄位」的選項相同。適合在大型應用程式中從常用的模型開始檢視。 | `models: []`（不選取任何模型），`columns: all` |
 
+## 參與貢獻
+
+歡迎提交 Issue 與 Pull Request。目標分支、開發環境設定以及貢獻內容的授權方式（MIT，無需 CLA）請參閱 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+請不要在公開的 Issue 中回報安全問題；私下回報的方法請參閱 [SECURITY.md](SECURITY.md)。
+
 ## 商標
 
 本專案與 Rails、The Rails Foundation、Mermaid 專案、Mermaid Chart Inc. 均無關聯，也未獲得它們的認可或贊助。Rails 與 Ruby on Rails 是 David Heinemeier Hansson 的註冊商標。Mermaid Chart Inc. 已在美國註冊或申請註冊 MERMAID CHART 與 MERMAID 商標。其他商標歸各自權利人所有。

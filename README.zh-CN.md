@@ -130,6 +130,12 @@ bundle exec rails mermaid_erd:print | mmdc -i - -o er.svg
 | `ignore_tables` | 正则表达式字符串数组。`table_name` 与任意模式匹配的表，连同指向它们的所有关联，都将从生成的 ERD 中排除。适用于排除审计日志模型、软删除/遗留表或其他不想渲染的大量噪声。模式通过 `Regexp.new` 编译，因此在 YAML 字符串中需要转义反斜杠（例如 `"\\Aaudit_"`）。 | `[]` |
 | `viewer_defaults` | URL 中没有已保存状态时查看器打开的初始视图,也是点击**重置**后恢复到的视图;带有自身状态的链接始终优先。`models`:初始选中的模型名称数组(不在 ERD 中的名称会在生成文件时给出警告并被忽略)。`columns`:`all` / `keys`(仅主键和外键)/ `none`,与侧边栏「字段」的选项相同。适合在大型应用中从常用模型开始查看。 | `models: []`(不选中任何模型),`columns: all` |
 
+## 参与贡献
+
+欢迎提交 Issue 和 Pull Request。目标分支、开发环境搭建以及贡献内容的许可方式（MIT，无需 CLA）请参阅 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
+请不要在公开的 Issue 中报告安全问题；私下报告的方法请参阅 [SECURITY.md](SECURITY.md)。
+
 ## 商标
 
 本项目与 Rails、The Rails Foundation、Mermaid 项目、Mermaid Chart Inc. 均无关联，也未获得它们的认可或赞助。Rails 和 Ruby on Rails 是 David Heinemeier Hansson 的注册商标。Mermaid Chart Inc. 已在美国注册或申请注册 MERMAID CHART 和 MERMAID 商标。其他商标归各自权利人所有。
