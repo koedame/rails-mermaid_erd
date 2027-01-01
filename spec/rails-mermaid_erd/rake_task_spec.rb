@@ -326,6 +326,31 @@ describe "rake mermaid_erd" do
   end
 end
 
+describe "rake mermaid_erd with a config file that sets nothing" do
+  let(:config_path) { Rails.root.join("config/mermaid_erd.yml") }
+  let(:output_path) { Rails.root.join("mermaid_erd/index.html") }
+
+  before do
+    Rake::Task.define_task(:environment) unless Rake::Task.task_defined?(:environment)
+    Rails.application.load_tasks unless Rake::Task.task_defined?("mermaid_erd")
+    allow(RailsMermaidErd).to receive(:configuration) { RailsMermaidErd::Configuration.new }
+    FileUtils.rm_f(output_path)
+  end
+
+  after { FileUtils.rm_f(config_path) }
+
+  {"empty" => "empty.yml", "commented out entirely" => "comment_only.yml"}.each do |description, fixture|
+    it "writes the ERD to the default result path when the file is #{description}" do
+      FileUtils.cp(file_fixture("configurations/#{fixture}").to_s, config_path.to_s)
+
+      Rake::Task["mermaid_erd"].reenable
+      Rake::Task["mermaid_erd"].invoke
+
+      expect(File.read(output_path)).to include("<title>Dummy - Rails Mermaid ERD</title>")
+    end
+  end
+end
+
 describe "rake mermaid_erd viewer defaults" do
   let(:tmp_path) { Rails.root.join("tmp/mermaid_erd_viewer_defaults_spec.html") }
 

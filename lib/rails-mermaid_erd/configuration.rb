@@ -21,16 +21,27 @@ class RailsMermaidErd::Configuration
       # repo and may eventually be templated from CI inputs. Disallow custom
       # classes and aliases — the only legitimate value shapes here are
       # strings and arrays of strings.
-      custom_config = YAML.safe_load(config_file.read, permitted_classes: [], aliases: false).symbolize_keys
-      config = config.merge(custom_config)
+      custom_config = YAML.safe_load(config_file.read, permitted_classes: [], aliases: false)
+      config = config.merge(normalize_config(custom_config))
     end
 
-    @result_path = config[:result_path]
+    @result_path = config[:result_path] || DEFAULTS[:result_path]
     @ignore_tables = normalize_ignore_tables(config[:ignore_tables])
     @viewer_defaults = normalize_viewer_defaults(config[:viewer_defaults])
   end
 
   private
+
+  def normalize_config(value)
+    return {} if value.nil?
+
+    unless value.is_a?(Hash)
+      raise ArgumentError,
+        "config/mermaid_erd.yml: must be a mapping of setting names to values, got #{value.inspect}"
+    end
+
+    value.symbolize_keys
+  end
 
   # Accept `nil` as "no patterns", reject anything that isn't an Array of
   # non-empty Strings. We validate eagerly so a malformed config surfaces a

@@ -1,0 +1,3 @@
+# result_path: "doc/erd.html"
+# ignore_tables:
+#   - "\\Aaudit_"

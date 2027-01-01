@@ -33,6 +33,32 @@ describe RailsMermaidErd::Configuration do
     end
   end
 
+  {
+    "is empty" => "empty.yml",
+    "has every line commented out" => "comment_only.yml",
+    "names the keys without giving them values" => "keys_without_values.yml"
+  }.each do |description, fixture|
+    context "when the config file #{description}" do
+      before { copy_fixture(fixture) }
+      after { remove_fixture }
+
+      it "return default config value" do
+        expect(configuration.result_path).to eq("mermaid_erd/index.html")
+        expect(configuration.ignore_tables).to eq([])
+        expect(configuration.viewer_defaults).to eq({models: [], columns: "all"})
+      end
+    end
+  end
+
+  context "when the config file is not a mapping" do
+    before { copy_fixture("non_mapping.yml") }
+    after { remove_fixture }
+
+    it "raises ArgumentError naming the file and the offending value" do
+      expect { configuration }.to raise_error(ArgumentError, /mermaid_erd\.yml.*mapping.*erd\.html/m)
+    end
+  end
+
   context "when viewer_defaults sets only columns" do
     before { copy_fixture("partial_viewer_defaults.yml") }
     after { remove_fixture }
